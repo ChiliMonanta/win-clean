@@ -2,6 +2,10 @@
 
 Cleans temp files on Windows and shows which folders take up the most space, so you can uninstall or move what you don't need.
 
+## Language
+
+WinClean is English only: the app, the console program, the code, the comments and the documentation. There are no translations, and new text should be written in English.
+
 ## Download
 
 The latest version is under [Releases](../../releases/latest): `WinClean-<version>-win-x64.exe` is the app, `winclean-cli-<version>-win-x64.exe` is the console program. Both are standalone and need no installation.
@@ -15,7 +19,7 @@ The files are not signed, so Windows warns the first time. Choose *More info* an
 | 1. Core | Scanning, cleaning, safety rules, tests, console program | Done |
 | 2. Clean view | Avalonia app with the Clean view | Done |
 | 3. Disk analysis | Folder list with bars, cancellable scan, largest files | Done |
-| 4. Apps and delivery | Installed programs, theme, single-file exe | Not started |
+| 4. Apps and delivery | Installed programs, uninstall, folder-to-program link, single-file exe | Done |
 
 ## Projects
 
@@ -65,6 +69,7 @@ winclean analyze C:\Users --top 20   Largest folders and files
 - Files changed in the last 24 hours are kept by default.
 - For browsers, only cache folders are cleaned, never cookies, history or passwords.
 - Every cleanup is logged in `%LOCALAPPDATA%\WinClean\logs`.
+- Programs are uninstalled with their own uninstaller, never by deleting their folders.
 
 ## License
 

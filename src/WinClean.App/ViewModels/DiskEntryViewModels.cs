@@ -81,6 +81,9 @@ public sealed partial class FolderEntryViewModel
 
     [RelayCommand(CanExecute = nameof(IsFolder))]
     private Task MoveToRecycleBin() => _owner.RecycleFolderAsync(this);
+
+    [RelayCommand(CanExecute = nameof(IsFolder))]
+    private Task ShowProgram() => _owner.ShowProgramAsync(Path);
 }
 
 /// <summary>A row in the list of largest files.</summary>

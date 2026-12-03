@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinClean.App.ViewModels"
+             x:Class="WinClean.App.Views.AppsView"
+             x:DataType="vm:AppsViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="24">
+
+    <!-- Header -->
+    <StackPanel Spacing="4">
+      <TextBlock Text="Installed apps" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding SummaryText}" Opacity="0.7" />
+    </StackPanel>
+
+    <!-- Search, sort and actions -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,16,0,8">
+      <TextBox Text="{Binding Filter}" Watermark="Search by name or publisher" />
+      <ComboBox Grid.Column="1" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}"
+                Width="160" Margin="8,0">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:SortOption">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button Grid.Column="2" Content="Refresh" Command="{Binding RefreshCommand}" Margin="0,0,8,0" />
+      <Button Grid.Column="3" Content="Windows Settings"
+              Command="{Binding OpenWindowsSettingsCommand}"
+              ToolTip.Tip="Store apps are uninstalled in Windows Settings" />
+    </Grid>
+
+    <!-- Column headers -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,100,100,230" Margin="12,8,12,6" Opacity="0.7">
+      <TextBlock Text="Program" />
+      <TextBlock Grid.Column="1" Text="Size" TextAlignment="Right" />
+      <TextBlock Grid.Column="2" Text="Installed" TextAlignment="Right" />
+    </Grid>
+
+    <!-- Programs -->
+    <Grid Grid.Row="3">
+      <ListBox ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}"
+               x:Name="ProgramList">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ProgramItemViewModel">
+            <Grid ColumnDefinitions="*,100,100,230" Background="Transparent">
+              <Grid.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Uninstall..." Command="{Binding UninstallCommand}" />
+                  <MenuItem Header="Open install folder" Command="{Binding OpenInstallLocationCommand}" />
+                </ContextMenu>
+              </Grid.ContextMenu>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Details}" FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding SizeText}" TextAlignment="Right" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding InstallDateText}" TextAlignment="Right"
+                         VerticalAlignment="Center" Opacity="0.7" />
+              <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Open folder" Command="{Binding OpenInstallLocationCommand}" />
+                <Button Content="Uninstall" Command="{Binding UninstallCommand}" />
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
+                   VerticalAlignment="Top" Height="4" />
+    </Grid>
+
+    <!-- Status -->
+    <TextBlock Grid.Row="4" Text="{Binding StatusText}" TextWrapping="Wrap" Opacity="0.8" Margin="0,12,0,0" />
+  </Grid>
+</UserControl>

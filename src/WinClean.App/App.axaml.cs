@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using WinClean.App.Services;
 using WinClean.App.ViewModels;
 using WinClean.App.Views;
+using WinClean.Core.Apps;
 using WinClean.Core.Cleanup;
 using WinClean.Core.IO;
 using WinClean.Core.Safety;
@@ -60,7 +61,10 @@ public partial class App : Application
         services.AddSingleton<IAppEnvironment, AppEnvironment>();
         services.AddSingleton<IRecycleBinMover, ShellRecycleBinMover>();
         services.AddSingleton(RecycleGuard.CreateDefault());
+        services.AddSingleton(InstalledProgramReader.CreateDefault());
+        services.AddSingleton<NavigationService>();
         services.AddSingleton<CleanViewModel>();
+        services.AddSingleton<AppsViewModel>();
         services.AddSingleton<DiskAnalysisViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         return services.BuildServiceProvider();

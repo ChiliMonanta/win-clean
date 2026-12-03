@@ -1,0 +1,149 @@
+using Microsoft.Win32;
+using WinClean.Core.Apps;
+
+namespace WinClean.Tests;
+
+public class AppsTests
+{
+    [Theory]
+    [InlineData("\"C:\\Program Files\\App\\uninst.exe\" /S", "C:\\Program Files\\App\\uninst.exe", "/S")]
+    [InlineData("C:\\Program Files\\App\\uninst.exe --remove", "C:\\Program Files\\App\\uninst.exe", "--remove")]
+    [InlineData("MsiExec.exe /I{12345678-1234-1234-1234-123456789012}", "MsiExec.exe", "/X{12345678-1234-1234-1234-123456789012}")]
+    [InlineData("MsiExec.exe /X{12345678-1234-1234-1234-123456789012}", "MsiExec.exe", "/X{12345678-1234-1234-1234-123456789012}")]
+    [InlineData("\"C:\\App\\Update.exe\"", "C:\\App\\Update.exe", "")]
+    public void Uninstall_command_is_split_into_file_and_arguments(string raw, string file, string arguments)
+    {
+        var command = UninstallCommand.Parse(raw);
+
+        Assert.NotNull(command);
+        Assert.Equal(file, command.FileName);
+        Assert.Equal(arguments, command.Arguments);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("\"unterminated")]
+    public void Bad_uninstall_command_gives_null(string? raw)
+    {
+        Assert.Null(UninstallCommand.Parse(raw));
+    }
+
+    [Fact]
+    public void Install_date_is_read_as_yyyyMMdd()
+    {
+        Assert.Equal(new DateOnly(2026, 3, 14), InstalledProgramReader.ParseInstallDate("20260314"));
+        Assert.Null(InstalledProgramReader.ParseInstallDate("14/03/2026"));
+        Assert.Null(InstalledProgramReader.ParseInstallDate(null));
+    }
+
+    [Fact]
+    public void Folder_matches_program_by_install_location()
+    {
+        var programs = new[]
+        {
+            Program("Big Game", location: @"D:\Games\BigGame"),
+            Program("Editor", location: @"C:\Program Files\Editor"),
+        };
+
+        Assert.Equal("Big Game", ProgramMatcher.FindForFolder(@"D:\Games\BigGame", programs)?.Name);
+        Assert.Equal("Big Game", ProgramMatcher.FindForFolder(@"D:\Games\BigGame\data\textures", programs)?.Name);
+        Assert.Equal("Big Game", ProgramMatcher.FindForFolder(@"D:\Games", programs)?.Name);
+    }
+
+    [Fact]
+    public void Folder_matches_program_by_name_when_location_is_missing()
+    {
+        var programs = new[]
+        {
+            Program("Notepad++ (64-bit x64)", publisher: "Notepad++ Team"),
+            Program("Some Tool", publisher: "Contoso"),
+        };
+
+        Assert.Equal("Some Tool", ProgramMatcher.FindForFolder(@"C:\Program Files\SomeTool", programs)?.Name);
+        Assert.Equal("Some Tool", ProgramMatcher.FindForFolder(@"C:\Program Files\Contoso", programs)?.Name);
+        Assert.Equal("Notepad++ (64-bit x64)", ProgramMatcher.FindForFolder(@"C:\Program Files\Notepad++", programs)?.Name);
+    }
+
+    [Fact]
+    public void Unknown_folder_matches_nothing()
+    {
+        var programs = new[] { Program("Editor", location: @"C:\Program Files\Editor") };
+
+        Assert.Null(ProgramMatcher.FindForFolder(@"C:\Users\me\Videos", programs));
+    }
+
+    [Fact]
+    public void Drive_root_as_install_location_is_ignored()
+    {
+        var programs = new[] { Program("Badly Registered", location: @"C:\") };
+
+        Assert.Null(ProgramMatcher.FindForFolder(@"C:\Users\me\Videos", programs));
+    }
+
+    [Fact]
+    public void Reader_lists_programs_and_skips_hidden_ones()
+    {
+        var keyPath = $@"Software\WinCleanTests\{Guid.NewGuid():N}\Uninstall";
+        try
+        {
+            using (var root = Registry.CurrentUser.CreateSubKey(keyPath))
+            {
+                using (var app = root.CreateSubKey("TestApp"))
+                {
+                    app.SetValue("DisplayName", "Test App");
+                    app.SetValue("Publisher", "Contoso");
+                    app.SetValue("DisplayVersion", "1.2.3");
+                    app.SetValue("EstimatedSize", 2048, RegistryValueKind.DWord);
+                    app.SetValue("InstallDate", "20260314");
+                    app.SetValue("InstallLocation", "\"C:\\Program Files\\Test App\"");
+                    app.SetValue("UninstallString", "\"C:\\Program Files\\Test App\\uninstall.exe\"");
+                }
+
+                using (var hidden = root.CreateSubKey("Hidden"))
+                {
+                    hidden.SetValue("DisplayName", "Hidden Component");
+                    hidden.SetValue("SystemComponent", 1, RegistryValueKind.DWord);
+                }
+
+                using (var update = root.CreateSubKey("Update"))
+                {
+                    update.SetValue("DisplayName", "Update for Test App");
+                    update.SetValue("ParentKeyName", "TestApp");
+                }
+
+                using (root.CreateSubKey("NoName"))
+                {
+                }
+            }
+
+            var reader = new InstalledProgramReader(
+                [new UninstallSource(RegistryHive.CurrentUser, RegistryView.Registry64, keyPath, InstallScope.CurrentUser)]);
+
+            var program = Assert.Single(reader.Read());
+            Assert.Equal("Test App", program.Name);
+            Assert.Equal("Contoso", program.Publisher);
+            Assert.Equal("1.2.3", program.Version);
+            Assert.Equal(2048L * 1024, program.SizeBytes);
+            Assert.Equal(new DateOnly(2026, 3, 14), program.InstallDate);
+            Assert.Equal(@"C:\Program Files\Test App", program.InstallLocation);
+            Assert.True(program.CanUninstall);
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(@"Software\WinCleanTests", throwOnMissingSubKey: false);
+        }
+    }
+
+    [Fact]
+    public void Default_reader_finds_programs_on_this_machine()
+    {
+        var programs = InstalledProgramReader.CreateDefault().Read();
+
+        Assert.NotEmpty(programs);
+        Assert.All(programs, p => Assert.False(string.IsNullOrWhiteSpace(p.Name)));
+    }
+
+    private static InstalledProgram Program(string name, string publisher = "", string? location = null) =>
+        new(name, name, publisher, "1.0", null, null, location, "uninstall.exe", InstallScope.AllUsers);
+}
