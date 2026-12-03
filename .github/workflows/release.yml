@@ -65,14 +65,14 @@ jobs:
         if: steps.version.outputs.exists == 'false'
         run: >
           dotnet publish src/WinClean.App/WinClean.App.csproj --configuration Release --runtime win-x64
-          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:Version=${{ steps.version.outputs.version }} --output out/app
 
       - name: Publish CLI
         if: steps.version.outputs.exists == 'false'
         run: >
           dotnet publish src/WinClean.Cli/WinClean.Cli.csproj --configuration Release --runtime win-x64
-          --self-contained true -p:PublishSingleFile=true
+          --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
           -p:Version=${{ steps.version.outputs.version }} --output out/cli
 
       - name: Collect assets
