@@ -1,11 +1,16 @@
 name: Release
 
-# Startas genom att pusha en tagg, t.ex.:
-#   git tag v0.2.0
-#   git push origin v0.2.0
+# Två sätt att göra en release:
+#  1. Höj <Version> i Directory.Build.props och lägg till release-notes/v<version>.md
+#     på main. Taggen skapas då av GitHub när releasen publiceras.
+#  2. Pusha en tagg, t.ex. git tag v0.2.0 && git push origin v0.2.0
+# Finns releasen redan händer ingenting.
 on:
   push:
+    branches: [main]
+    paths: ["release-notes/**", ".github/workflows/release.yml"]
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -27,30 +32,51 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Version from tag
+      - name: Version
         id: version
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n 1)
+          fi
+          if [ -z "$version" ]; then
+            echo "Hittar ingen version." >&2
+            exit 1
+          fi
+          tag="v${version}"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" --repo "${{ github.repository }}" > /dev/null 2>&1; then
+            echo "Release ${tag} finns redan, hoppar över."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Test
+        if: steps.version.outputs.exists == 'false'
         run: dotnet test WinClean.slnx --configuration Release
 
       - name: Publish app
+        if: steps.version.outputs.exists == 'false'
         run: >
           dotnet publish src/WinClean.App/WinClean.App.csproj --configuration Release --runtime win-x64
           --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:Version=${{ steps.version.outputs.version }} --output out/app
 
       - name: Publish CLI
+        if: steps.version.outputs.exists == 'false'
         run: >
           dotnet publish src/WinClean.Cli/WinClean.Cli.csproj --configuration Release --runtime win-x64
           --self-contained true -p:PublishSingleFile=true
           -p:Version=${{ steps.version.outputs.version }} --output out/cli
 
       - name: Collect assets
+        if: steps.version.outputs.exists == 'false'
         shell: bash
         run: |
           v="${{ steps.version.outputs.version }}"
@@ -62,6 +88,7 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Create release
+        if: steps.version.outputs.exists == 'false'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,5 +107,6 @@ jobs:
           fi
           gh release create "$tag" release/* \
             --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
             --title "WinClean ${v}" \
             "${notes_args[@]}" "${prerelease[@]}"

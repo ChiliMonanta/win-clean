@@ -41,15 +41,11 @@ Kör appen lokalt med `dotnet run --project src/WinClean.App`.
 
 ## Göra en release
 
-1. Skriv release-anteckningar i `release-notes/v<version>.md` (valfritt, annars genereras de från commits).
-2. Tagga och pusha:
+1. Höj `<Version>` i `Directory.Build.props`, t.ex. till `0.2.0`.
+2. Lägg till `release-notes/v0.2.0.md` med vad som är nytt.
+3. Pusha till `main`.
 
-```
-git tag v0.2.0
-git push origin v0.2.0
-```
-
-Arbetsflödet `Release` testar, bygger båda programmen med versionen från taggen och publicerar en release med filerna.
+Arbetsflödet `Release` testar, bygger båda programmen, skapar taggen `v0.2.0` och publicerar releasen med filerna. Det går också att pusha en tagg direkt (`git tag v0.2.0 && git push origin v0.2.0`). Finns releasen redan görs ingenting.
 
 ## Konsolprogrammet
 
