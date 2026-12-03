@@ -1,19 +1,19 @@
 namespace WinClean.Core.Cleanup;
 
-/// <summary>Inställningar för en rensning.</summary>
-/// <param name="MinAge">Filer som ändrats inom denna tid lämnas kvar.</param>
-/// <param name="DryRun">Torrkörning: visa vad som skulle tas bort utan att ta bort något.</param>
+/// <summary>Options for a cleanup.</summary>
+/// <param name="MinAge">Files changed within this time are kept.</param>
+/// <param name="DryRun">Dry run: show what would be removed without removing anything.</param>
 public sealed record CleanupOptions(TimeSpan MinAge, bool DryRun = false)
 {
     public static CleanupOptions Default { get; } = new(TimeSpan.FromHours(24));
 }
 
-/// <summary>Storlek på det som går att rensa i en kategori.</summary>
+/// <summary>Size of what can be cleaned in a category.</summary>
 public sealed record CategorySize(string CategoryId, long Bytes, long Files);
 
 /// <summary>
-/// Resultat av en rensning. Vid torrkörning betyder <see cref="FilesDeleted"/> och
-/// <see cref="BytesFreed"/> vad som <em>skulle</em> tas bort.
+/// Result of a cleanup. In a dry run, <see cref="FilesDeleted"/> and
+/// <see cref="BytesFreed"/> mean what <em>would</em> be removed.
 /// </summary>
 public sealed record CleanupResult(
     string CategoryId,

@@ -1,16 +1,16 @@
 namespace WinClean.Core.Safety;
 
-/// <summary>Hjälpmetoder för att jämföra sökvägar på ett säkert sätt.</summary>
+/// <summary>Helpers for comparing paths safely.</summary>
 public static class PathUtil
 {
-    /// <summary>Gör sökvägen absolut, löser upp "..", och tar bort avslutande snedstreck (utom för enhetsroten).</summary>
+    /// <summary>Makes the path absolute, resolves "..", and removes trailing separators (except for a drive root).</summary>
     public static string Normalize(string path)
     {
         var full = Path.GetFullPath(path);
         return Path.TrimEndingDirectorySeparator(full);
     }
 
-    /// <summary>Sant om <paramref name="path"/> ligger inuti <paramref name="root"/>, men inte är roten själv.</summary>
+    /// <summary>True if <paramref name="path"/> is inside <paramref name="root"/>, but not the root itself.</summary>
     public static bool IsStrictlyUnder(string path, string root)
     {
         var p = Normalize(path);
@@ -24,7 +24,7 @@ public static class PathUtil
         return p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>Sant om <paramref name="path"/> är <paramref name="root"/> eller ligger inuti den.</summary>
+    /// <summary>True if <paramref name="path"/> is <paramref name="root"/> or inside it.</summary>
     public static bool IsUnderOrEqual(string path, string root) =>
         string.Equals(Normalize(path), Normalize(root), StringComparison.OrdinalIgnoreCase)
         || IsStrictlyUnder(path, root);

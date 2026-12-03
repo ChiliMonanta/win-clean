@@ -34,7 +34,7 @@ public partial class DiskAnalysisViewModel : PageViewModel
         RefreshDrives();
     }
 
-    public override string Title => "Diskanalys";
+    public override string Title => "Disk analysis";
 
     public ObservableCollection<DriveItemViewModel> Drives { get; } = [];
 
@@ -42,7 +42,7 @@ public partial class DiskAnalysisViewModel : PageViewModel
 
     public ObservableCollection<LargeFileViewModel> LargestFiles { get; } = [];
 
-    /// <summary>Vägen från skanningens rot till mappen som visas, för brödsmulorna.</summary>
+    /// <summary>The path from the scan root to the folder shown, for the breadcrumbs.</summary>
     public ObservableCollection<FolderNode> Breadcrumbs { get; } = [];
 
     [ObservableProperty]
@@ -83,7 +83,7 @@ public partial class DiskAnalysisViewModel : PageViewModel
 
     public string CurrentSummary => Current is null
         ? string.Empty
-        : $"{SizeFormatter.Format(Current.Size)} i {Current.FileCount:N0} filer";
+        : $"{SizeFormatter.Format(Current.Size)} in {Current.FileCount.ToString("N0", SizeFormatter.Culture)} files";
 
     private bool CanScan() => !IsScanning;
 
@@ -94,7 +94,7 @@ public partial class DiskAnalysisViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(CanScan))]
     private async Task ScanFolder()
     {
-        var path = await _dialogs.PickFolderAsync("Välj mapp att analysera");
+        var path = await _dialogs.PickFolderAsync("Choose a folder to analyze");
         if (path is not null)
         {
             await ScanAsync(path);
@@ -106,7 +106,7 @@ public partial class DiskAnalysisViewModel : PageViewModel
     [RelayCommand(CanExecute = nameof(CanRescan))]
     private Task Rescan()
     {
-        // Skanna om mappen som visas, inte hela roten.
+        // Rescan the folder that is shown, not the whole root.
         var path = Current?.FullPath ?? Result?.Root.FullPath;
         return path is null ? Task.CompletedTask : ScanAsync(path);
     }
@@ -152,10 +152,10 @@ public partial class DiskAnalysisViewModel : PageViewModel
         _cts = new CancellationTokenSource();
         IsScanning = true;
         StatusText = string.Empty;
-        ProgressText = $"Startar skanning av {path}...";
+        ProgressText = $"Starting to scan {path}...";
 
         var progress = new Progress<ScanProgress>(p =>
-            ProgressText = $"{p.FilesScanned:N0} filer, {SizeFormatter.Format(p.BytesScanned)}\n{p.CurrentFolder}");
+            ProgressText = $"{p.FilesScanned.ToString("N0", SizeFormatter.Culture)} files, {SizeFormatter.Format(p.BytesScanned)}\n{p.CurrentFolder}");
 
         try
         {
@@ -170,15 +170,15 @@ public partial class DiskAnalysisViewModel : PageViewModel
             }
 
             Show(result.Root);
-            StatusText = $"Skannade {result.Root.FileCount:N0} filer på {result.Duration.TotalSeconds:0.0} sekunder.";
+            StatusText = $"Scanned {result.Root.FileCount.ToString("N0", SizeFormatter.Culture)} files in {result.Duration.TotalSeconds.ToString("0.0", SizeFormatter.Culture)} seconds.";
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Skanningen avbröts.";
+            StatusText = "The scan was cancelled.";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            StatusText = $"Kunde inte skanna {path}: {ex.Message}";
+            StatusText = $"Could not scan {path}: {ex.Message}";
         }
         finally
         {
@@ -187,7 +187,7 @@ public partial class DiskAnalysisViewModel : PageViewModel
         }
     }
 
-    /// <summary>Går in i en mapp (dubbelklick eller Enter).</summary>
+    /// <summary>Opens a folder (double-click or Enter).</summary>
     public void Enter(FolderEntryViewModel? entry)
     {
         if (entry?.Folder is { } folder)
@@ -201,7 +201,7 @@ public partial class DiskAnalysisViewModel : PageViewModel
     public async Task CopyPathAsync(string path)
     {
         await _dialogs.CopyTextAsync(path);
-        StatusText = $"Kopierade {path}";
+        StatusText = $"Copied {path}";
     }
 
     public async Task RecycleFolderAsync(FolderEntryViewModel entry)
@@ -241,12 +241,12 @@ public partial class DiskAnalysisViewModel : PageViewModel
             return false;
         }
 
-        var what = isFolder ? "mappen" : "filen";
+        var what = isFolder ? "the folder" : "the file";
         var answer = await _dialogs.ConfirmAsync(
-            "Flytta till papperskorgen",
-            $"Vill du flytta {what}\n\n{path}\n\n({SizeFormatter.Format(size)}) till papperskorgen?\n\n" +
-            "Du kan ångra genom att återställa den från papperskorgen. Program ska avinstalleras under Appar i stället.",
-            "Flytta till papperskorgen");
+            "Move to Recycle Bin",
+            $"Do you want to move {what}\n\n{path}\n\n({SizeFormatter.Format(size)}) to the Recycle Bin?\n\n" +
+            "You can undo this by restoring it from the Recycle Bin. Programs should be uninstalled under Apps instead.",
+            "Move to Recycle Bin");
 
         if (!answer.Confirmed)
         {
@@ -255,8 +255,8 @@ public partial class DiskAnalysisViewModel : PageViewModel
 
         var moved = await Task.Run(() => _recycleBin.MoveToRecycleBin(path));
         StatusText = moved
-            ? $"Flyttade {path} till papperskorgen."
-            : $"Kunde inte flytta {path}. Den kan vara låst av ett program.";
+            ? $"Moved {path} to the Recycle Bin."
+            : $"Could not move {path}. It may be locked by a program.";
         return moved;
     }
 

@@ -30,7 +30,7 @@ public class SafetyGuardTests
         var guard = new SafetyGuard([dir.Combine("temp")], []);
 
         Assert.False(guard.CanDelete(dir.Combine("documents", "cv.docx"), out var reason));
-        Assert.Equal("Utanför godkända platser", reason);
+        Assert.Equal("Outside allowed locations", reason);
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class SafetyGuardTests
     [Fact]
     public void More_specific_allowed_root_inside_protected_root_is_allowed()
     {
-        // Som C:\Windows\Temp inuti det skyddade C:\Windows.
+        // Like C:\Windows\Temp inside the protected C:\Windows.
         using var dir = new TestDirectory();
         var guard = new SafetyGuard([dir.Combine("windows", "temp")], [dir.Combine("windows")]);
 

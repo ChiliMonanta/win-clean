@@ -3,8 +3,8 @@ namespace WinClean.Core.IO;
 internal static class FileSystemWalk
 {
     /// <summary>
-    /// Ta med dolda filer och systemfiler, hoppa tyst över mappar vi inte har behörighet till.
-    /// (Standardinställningen i .NET hoppar annars över dolda filer.)
+    /// Include hidden and system files, and silently skip folders we have no access to.
+    /// (The .NET default would otherwise skip hidden files.)
     /// </summary>
     public static readonly EnumerationOptions Options = new()
     {
@@ -16,7 +16,7 @@ internal static class FileSystemWalk
 
     public static bool IsReparsePoint(FileSystemInfo info) => info.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
-    /// <summary>Listar poster i en mapp. Returnerar en tom lista om mappen inte går att läsa.</summary>
+    /// <summary>Lists the entries in a folder. Returns an empty list if the folder cannot be read.</summary>
     public static FileSystemInfo[] SafeList(DirectoryInfo dir, string pattern = "*")
     {
         try
@@ -41,7 +41,7 @@ internal static class FileSystemWalk
         }
     }
 
-    /// <summary>Summerar storlek och antal filer i en mapp, utan att följa länkar.</summary>
+    /// <summary>Adds up the size and number of files in a folder, without following links.</summary>
     public static (long Bytes, long Files) Sum(DirectoryInfo root, CancellationToken ct)
     {
         long bytes = 0;

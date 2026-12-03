@@ -1,16 +1,16 @@
 namespace WinClean.Core.Safety;
 
 /// <summary>
-/// Regler för när användaren själv flyttar något till papperskorgen från diskanalysen.
-/// Systemmappar och program ska avinstalleras eller lämnas i fred, inte raderas för hand.
+/// Rules for when the user moves something to the Recycle Bin from the disk analysis.
+/// System folders and programs should be uninstalled or left alone, not deleted by hand.
 /// </summary>
 public sealed class RecycleGuard
 {
     private readonly string[] _neverInside;
     private readonly string[] _notItself;
 
-    /// <param name="neverInside">Inget i eller under dessa mappar får tas bort (t.ex. Windows, Program Files).</param>
-    /// <param name="notItself">Mapparna själva får inte tas bort, men det som ligger i dem får (t.ex. Dokument).</param>
+    /// <param name="neverInside">Nothing in or below these folders may be removed (e.g. Windows, Program Files).</param>
+    /// <param name="notItself">The folders themselves may not be removed, but their contents may (e.g. Documents).</param>
     public RecycleGuard(IEnumerable<string> neverInside, IEnumerable<string> notItself)
     {
         _neverInside = Clean(neverInside);
@@ -53,14 +53,14 @@ public sealed class RecycleGuard
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            reason = "Ogiltig sökväg";
+            reason = "Invalid path";
             return false;
         }
 
         if (string.Equals(Path.GetPathRoot(full), full, StringComparison.OrdinalIgnoreCase)
             || string.Equals(Path.TrimEndingDirectorySeparator(Path.GetPathRoot(full) ?? string.Empty), full, StringComparison.OrdinalIgnoreCase))
         {
-            reason = "En hel enhet kan inte tas bort.";
+            reason = "A whole drive cannot be removed.";
             return false;
         }
 
@@ -68,7 +68,7 @@ public sealed class RecycleGuard
         {
             if (PathUtil.IsUnderOrEqual(full, root))
             {
-                reason = $"Ligger i {root}. Avinstallera programmet i stället för att ta bort filer för hand.";
+                reason = $"This is inside {root}. Uninstall the program instead of deleting files by hand.";
                 return false;
             }
         }
@@ -77,7 +77,7 @@ public sealed class RecycleGuard
         {
             if (string.Equals(full, root, StringComparison.OrdinalIgnoreCase))
             {
-                reason = "Det här är en systemmapp. Du kan ta bort det som ligger i den, men inte mappen själv.";
+                reason = "This is a system folder. You can remove what is inside it, but not the folder itself.";
                 return false;
             }
         }

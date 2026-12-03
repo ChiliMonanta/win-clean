@@ -1,6 +1,6 @@
 namespace WinClean.Core.Cleanup;
 
-/// <summary>Bygger listan över tempkategorier för den här datorn.</summary>
+/// <summary>Builds the list of temp categories for this computer.</summary>
 public static class CategoryProvider
 {
     public static IReadOnlyList<CleanupCategory> GetDefaultCategories()
@@ -11,23 +11,23 @@ public static class CategoryProvider
 
         var categories = new List<CleanupCategory>
         {
-            new("user-temp", "Användarens temp", CategoryType.Files,
+            new("user-temp", "User temp", CategoryType.Files,
                 [new CleanupTarget(Path.GetTempPath())]),
 
             new("windows-temp", "Windows temp", CategoryType.Files,
                 [new CleanupTarget(Path.Combine(windows, "Temp"))],
                 RequiresAdmin: true),
 
-            new("crash-dumps", "Kraschdumpar", CategoryType.Files,
+            new("crash-dumps", "Crash dumps", CategoryType.Files,
                 [new CleanupTarget(Path.Combine(local, "CrashDumps"))]),
 
-            new("error-reports", "Felrapporter", CategoryType.Files,
+            new("error-reports", "Error reports", CategoryType.Files,
             [
                 new CleanupTarget(Path.Combine(local, "Microsoft", "Windows", "WER")),
                 new CleanupTarget(Path.Combine(programData, "Microsoft", "Windows", "WER")),
             ]),
 
-            new("thumbnail-cache", "Miniatyrbildscache", CategoryType.Files,
+            new("thumbnail-cache", "Thumbnail cache", CategoryType.Files,
                 [new CleanupTarget(Path.Combine(local, "Microsoft", "Windows", "Explorer"), "thumbcache_*.db")],
                 SelectedByDefault: false),
         };
@@ -41,7 +41,7 @@ public static class CategoryProvider
         AddBrowser(categories, "browser-firefox", "Firefox cache", "firefox",
             BrowserProfileFinder.FirefoxCacheTargets(Path.Combine(local, "Mozilla", "Firefox", "Profiles")));
 
-        categories.Add(new CleanupCategory("recycle-bin", "Papperskorgen", CategoryType.RecycleBin, [],
+        categories.Add(new CleanupCategory("recycle-bin", "Recycle Bin", CategoryType.RecycleBin, [],
             SelectedByDefault: false));
 
         return categories;

@@ -44,13 +44,13 @@ public partial class CleanViewModel : PageViewModel
         UpdateSummary();
     }
 
-    public override string Title => "Rensa";
+    public override string Title => "Clean";
 
     public ObservableCollection<CategoryItemViewModel> Items { get; } = [];
 
     public bool ShowAdminButton { get; }
 
-    /// <summary>Filer nyare än så här många timmar lämnas kvar. Nullbar eftersom NumericUpDown kan vara tom.</summary>
+    /// <summary>Files newer than this many hours are kept. Nullable because NumericUpDown can be empty.</summary>
     [ObservableProperty]
     private decimal? _minAgeHours;
 
@@ -71,7 +71,7 @@ public partial class CleanViewModel : PageViewModel
 
     private int MinAgeHoursValue => (int)Math.Clamp(MinAgeHours ?? 24, 0, 24 * 365);
 
-    /// <summary>Sparar val och åldersgräns i inställningarna inför nästa start.</summary>
+    /// <summary>Saves the selection and age limit in the settings for the next start.</summary>
     public void ApplyToSettings(AppSettings settings)
     {
         settings.MinAgeHours = MinAgeHoursValue;
@@ -85,7 +85,7 @@ public partial class CleanViewModel : PageViewModel
     {
         IsBusy = true;
         _cts = new CancellationTokenSource();
-        StatusText = "Skannar...";
+        StatusText = "Scanning...";
         try
         {
             foreach (var item in Items)
@@ -111,11 +111,11 @@ public partial class CleanViewModel : PageViewModel
         }
         catch (OperationCanceledException)
         {
-            StatusText = "Skanningen avbröts.";
+            StatusText = "The scan was cancelled.";
         }
         catch (Exception ex)
         {
-            StatusText = $"Något gick fel vid skanningen: {ex.Message}";
+            StatusText = $"Something went wrong during the scan: {ex.Message}";
         }
         finally
         {
@@ -130,7 +130,7 @@ public partial class CleanViewModel : PageViewModel
         var selected = Items.Where(i => i.IsSelected && i.IsEnabled).ToList();
         if (selected.Count == 0)
         {
-            StatusText = "Inget är valt.";
+            StatusText = "Nothing is selected.";
             return;
         }
 
@@ -138,7 +138,7 @@ public partial class CleanViewModel : PageViewModel
         var hours = MinAgeHoursValue;
 
         var message = new StringBuilder();
-        message.AppendLine(DryRun ? "Torrkörning: inget tas bort, du ser bara vad som skulle tas bort." : "Följande rensas:");
+        message.AppendLine(DryRun ? "Dry run: nothing is removed, you only see what would be removed." : "The following will be cleaned:");
         message.AppendLine();
         foreach (var item in selected)
         {
@@ -147,17 +147,17 @@ public partial class CleanViewModel : PageViewModel
 
         message.AppendLine();
         message.Append(hours > 0
-            ? $"Filer som ändrats de senaste {hours} timmarna lämnas kvar."
-            : "Alla filer tas bort, även helt nya.");
+            ? $"Files changed in the last {hours} hours are kept."
+            : "All files are removed, even brand new ones.");
 
         string? option = running.Count > 0
-            ? $"{string.Join(", ", running.Select(r => r.Name))}: webbläsaren är igång. Försök ändå (låsta filer hoppas över)."
+            ? $"{string.Join(", ", running.Select(r => r.Name))}: the browser is running. Try anyway (locked files are skipped)."
             : null;
 
         var answer = await _dialogs.ConfirmAsync(
-            DryRun ? "Torrkörning" : "Bekräfta rensning",
+            DryRun ? "Dry run" : "Confirm cleanup",
             message.ToString(),
-            DryRun ? "Visa" : "Rensa",
+            DryRun ? "Show" : "Clean",
             option);
 
         if (!answer.Confirmed)
@@ -182,11 +182,11 @@ public partial class CleanViewModel : PageViewModel
             {
                 if (running.Contains(item) && !answer.OptionChecked)
                 {
-                    item.ResultText = "Hoppades över, webbläsaren är igång";
+                    item.ResultText = "Skipped, the browser is running";
                     continue;
                 }
 
-                StatusText = $"Rensar {item.Name}...";
+                StatusText = $"Cleaning {item.Name}...";
                 var result = await _cleaner.CleanAsync(item.Category, options, _cts.Token);
                 totalBytes += result.BytesFreed;
                 totalSkipped += result.SkippedTotal;
@@ -195,17 +195,17 @@ public partial class CleanViewModel : PageViewModel
             }
 
             StatusText = DryRun
-                ? $"Torrkörning klar. Skulle frigöra {SizeFormatter.Format(totalBytes)}."
-                : $"Klart. Frigjorde {SizeFormatter.Format(totalBytes)}."
-                  + (totalSkipped > 0 ? $" {totalSkipped} filer hoppades över." : string.Empty);
+                ? $"Dry run done. Would free {SizeFormatter.Format(totalBytes)}."
+                : $"Done. Freed {SizeFormatter.Format(totalBytes)}."
+                  + (totalSkipped > 0 ? $" {totalSkipped} files were skipped." : string.Empty);
         }
         catch (OperationCanceledException)
         {
-            StatusText = $"Avbrutet. Hann frigöra {SizeFormatter.Format(totalBytes)}.";
+            StatusText = $"Cancelled. Freed {SizeFormatter.Format(totalBytes)} before stopping.";
         }
         catch (Exception ex)
         {
-            StatusText = $"Något gick fel vid rensningen: {ex.Message}";
+            StatusText = $"Something went wrong during the cleanup: {ex.Message}";
         }
         finally
         {
@@ -228,7 +228,7 @@ public partial class CleanViewModel : PageViewModel
     {
         if (!_environment.RestartAsAdministrator())
         {
-            StatusText = "Appen startades inte om som administratör.";
+            StatusText = "The app was not restarted as administrator.";
         }
     }
 
@@ -237,8 +237,8 @@ public partial class CleanViewModel : PageViewModel
         var chosen = Items.Where(i => i.IsSelected && i.IsEnabled).ToList();
         var bytes = chosen.Sum(i => i.Bytes);
         SummaryText = chosen.Count == 0
-            ? "Inget valt"
-            : $"Valt att rensa: {SizeFormatter.Format(bytes)} i {chosen.Count} kategorier";
+            ? "Nothing selected"
+            : $"Selected for cleaning: {SizeFormatter.Format(bytes)} in {chosen.Count} categories";
     }
 
     private void TryLog(CleanupResult result)
@@ -249,7 +249,7 @@ public partial class CleanViewModel : PageViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Loggen får inte stoppa rensningen.
+            // The log must not stop the cleanup.
         }
     }
 
@@ -257,17 +257,17 @@ public partial class CleanViewModel : PageViewModel
     {
         if (!category.IsAvailable)
         {
-            return (false, "Finns inte på den här datorn");
+            return (false, "Not found on this computer");
         }
 
         if (category.RequiresAdmin && !_environment.IsAdministrator)
         {
-            return (false, "Kräver administratör");
+            return (false, "Requires administrator");
         }
 
         if (category.ProcessName is not null)
         {
-            return (true, "Bara cache, aldrig cookies eller lösenord");
+            return (true, "Cache only, never cookies or passwords");
         }
 
         return (true, string.Empty);
@@ -276,9 +276,9 @@ public partial class CleanViewModel : PageViewModel
     private static string Describe(CleanupResult result)
     {
         var text = result.DryRun
-            ? $"Skulle frigöra {SizeFormatter.Format(result.BytesFreed)}"
-            : $"Frigjorde {SizeFormatter.Format(result.BytesFreed)}";
+            ? $"Would free {SizeFormatter.Format(result.BytesFreed)}"
+            : $"Freed {SizeFormatter.Format(result.BytesFreed)}";
 
-        return result.SkippedTotal > 0 ? $"{text}, {result.SkippedTotal} överhoppade" : text;
+        return result.SkippedTotal > 0 ? $"{text}, {result.SkippedTotal} skipped" : text;
     }
 }

@@ -1,6 +1,6 @@
 namespace WinClean.Tests;
 
-/// <summary>En tillfällig mapp som tas bort när testet är klart.</summary>
+/// <summary>A temporary folder that is removed when the test is done.</summary>
 internal sealed class TestDirectory : IDisposable
 {
     public TestDirectory()
@@ -13,7 +13,7 @@ internal sealed class TestDirectory : IDisposable
 
     public string Combine(params string[] parts) => System.IO.Path.Combine([Path, .. parts]);
 
-    /// <summary>Skapar en fil med given storlek och ändringstid.</summary>
+    /// <summary>Creates a file with the given size and age.</summary>
     public string CreateFile(string relativePath, int size, TimeSpan? age = null)
     {
         var full = System.IO.Path.Combine(Path, relativePath);

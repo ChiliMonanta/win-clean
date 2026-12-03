@@ -1,8 +1,8 @@
 namespace WinClean.Core.Safety;
 
 /// <summary>
-/// Sista spärren innan något tas bort. Allt som raderas måste passera <see cref="CanDelete"/>.
-/// Reglerna går inte att stänga av från gränssnittet.
+/// The last check before anything is deleted. Everything that is removed must pass <see cref="CanDelete"/>.
+/// The rules cannot be turned off from the user interface.
 /// </summary>
 public sealed class SafetyGuard
 {
@@ -19,7 +19,7 @@ public sealed class SafetyGuard
 
     public IReadOnlyList<string> ProtectedRoots => _protectedRoots;
 
-    /// <summary>Platser som aldrig får röras, om inte en godkänd plats ligger djupare inuti dem (t.ex. C:\Windows\Temp).</summary>
+    /// <summary>Locations that must never be touched, unless an allowed location lies deeper inside them (e.g. C:\Windows\Temp).</summary>
     public static IReadOnlyList<string> DefaultProtectedRoots()
     {
         var list = new List<string>();
@@ -57,11 +57,11 @@ public sealed class SafetyGuard
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            reason = "Ogiltig sökväg";
+            reason = "Invalid path";
             return false;
         }
 
-        // Den mest specifika godkända platsen som innehåller sökvägen.
+        // The most specific allowed location that contains the path.
         string? bestAllowed = null;
         foreach (var allowed in _allowedRoots)
         {
@@ -73,23 +73,23 @@ public sealed class SafetyGuard
 
         if (bestAllowed is null)
         {
-            reason = "Utanför godkända platser";
+            reason = "Outside allowed locations";
             return false;
         }
 
-        // Ett skydd som är minst lika specifikt som den godkända platsen vinner.
+        // A protected location at least as specific as the allowed one wins.
         foreach (var protectedRoot in _protectedRoots)
         {
             if (PathUtil.IsUnderOrEqual(full, protectedRoot) && protectedRoot.Length >= bestAllowed.Length)
             {
-                reason = $"Skyddad plats: {protectedRoot}";
+                reason = $"Protected location: {protectedRoot}";
                 return false;
             }
         }
 
         if (IsReparsePoint(full) || HasReparsePointBetween(full, bestAllowed))
         {
-            reason = "Sökvägen går via en länk eller junction";
+            reason = "The path goes through a link or junction";
             return false;
         }
 

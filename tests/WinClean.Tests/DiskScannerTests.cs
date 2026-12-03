@@ -86,7 +86,7 @@ public class DiskScannerTests
         await Assert.ThrowsAsync<DirectoryNotFoundException>(() => new DiskScanner().ScanAsync(missing));
     }
 
-    /// <summary>Progress&lt;T&gt; postar till trådpoolen; den här anropar direkt så att testet blir förutsägbart.</summary>
+    /// <summary>Progress&lt;T&gt; posts to the thread pool; this one calls directly so the test is predictable.</summary>
     private sealed class SynchronousProgress<T>(Action<T> handler) : IProgress<T>
     {
         private readonly object _lock = new();

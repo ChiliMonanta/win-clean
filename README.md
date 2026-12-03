@@ -1,71 +1,71 @@
 # WinClean
 
-Rensar tempfiler i Windows och visar vilka mappar som tar mest plats, så att du kan avinstallera eller flytta det som inte behövs.
+Cleans temp files on Windows and shows which folders take up the most space, so you can uninstall or move what you don't need.
 
-## Ladda ner
+## Download
 
-Senaste versionen finns under [Releases](../../releases/latest): `WinClean-<version>-win-x64.exe` är appen, `winclean-cli-<version>-win-x64.exe` är konsolprogrammet. Båda är fristående och kräver ingen installation.
+The latest version is under [Releases](../../releases/latest): `WinClean-<version>-win-x64.exe` is the app, `winclean-cli-<version>-win-x64.exe` is the console program. Both are standalone and need no installation.
 
-Filerna är inte signerade, så Windows varnar första gången. Välj *Mer info* och sedan *Kör ändå*. Kontrollsummor finns i `SHA256SUMS.txt`.
+The files are not signed, so Windows warns the first time. Choose *More info* and then *Run anyway*. Checksums are in `SHA256SUMS.txt`.
 
 ## Status
 
-| Milstolpe | Innehåll | Status |
+| Milestone | Contents | Status |
 | --- | --- | --- |
-| 1. Kärna | Skanning, rensning, skyddsregler, tester, konsolprogram | Klar |
-| 2. Rensa-vyn | Avalonia-app med vyn Rensa | Klar |
-| 3. Diskanalys | Mapplista med staplar, avbrytbar skanning, största filer | Klar |
-| 4. Appar och leverans | Installerade program, tema, single-file-exe | Ej påbörjad |
+| 1. Core | Scanning, cleaning, safety rules, tests, console program | Done |
+| 2. Clean view | Avalonia app with the Clean view | Done |
+| 3. Disk analysis | Folder list with bars, cancellable scan, largest files | Done |
+| 4. Apps and delivery | Installed programs, theme, single-file exe | Not started |
 
-## Projekt
+## Projects
 
 ```
-src/WinClean.App     Avalonia-appen (MVVM).
-src/WinClean.Core    Logik: rensning, diskanalys, skyddsregler. Inget UI.
-src/WinClean.Cli     Enkelt konsolprogram för att prova kärnan.
-tests/WinClean.Tests xUnit-tester.
+src/WinClean.App     The Avalonia app (MVVM).
+src/WinClean.Core    Logic: cleaning, disk analysis, safety rules. No UI.
+src/WinClean.Cli     A simple console program for trying out the core.
+tests/WinClean.Tests xUnit tests.
 ```
 
-Kräver .NET 10 SDK. Utvecklas i VS Code med C# Dev Kit.
+Requires the .NET 10 SDK. Developed in VS Code with C# Dev Kit.
 
-## Bygga och testa
+## Build and test
 
 ```
 dotnet build WinClean.slnx
 dotnet test WinClean.slnx
 ```
 
-GitHub Actions bygger och testar på Windows vid varje push. Färdiga `WinClean.exe` (appen) och `winclean.exe` (konsolprogrammet) finns att ladda ner under fliken Actions.
+GitHub Actions builds and tests on Windows on every push. Ready-made `WinClean.exe` (the app) and `winclean.exe` (the console program) can be downloaded from the Actions tab.
 
-Kör appen lokalt med `dotnet run --project src/WinClean.App`.
+Run the app locally with `dotnet run --project src/WinClean.App`.
 
-## Göra en release
+## Making a release
 
-1. Höj `<Version>` i `Directory.Build.props`, t.ex. till `0.2.0`.
-2. Lägg till `release-notes/v0.2.0.md` med vad som är nytt.
-3. Pusha till `main`.
+1. Bump `<Version>` in `Directory.Build.props`, e.g. to `0.2.0`.
+2. Add `release-notes/v0.2.0.md` with what is new.
+3. Push to `main`.
 
-Arbetsflödet `Release` testar, bygger båda programmen, skapar taggen `v0.2.0` och publicerar releasen med filerna. Det går också att pusha en tagg direkt (`git tag v0.2.0 && git push origin v0.2.0`). Finns releasen redan görs ingenting.
+The `Release` workflow tests, builds both programs, creates the tag `v0.2.0` and publishes the release with the files. You can also push a tag directly (`git tag v0.2.0 && git push origin v0.2.0`). If the release already exists, nothing happens.
 
-## Konsolprogrammet
+## Console program
 
 ```
-winclean scan                        Visa tempkategorier och storlek
-winclean clean --dry-run             Visa vad som skulle tas bort
-winclean clean                       Rensa förvalda kategorier
-winclean clean user-temp --yes       Rensa en kategori utan fråga
-winclean analyze C:\Users --top 20   Största mappar och filer
+winclean scan                        Show temp categories and their size
+winclean clean --dry-run             Show what would be removed
+winclean clean                       Clean the default categories
+winclean clean user-temp --yes       Clean one category without asking
+winclean analyze C:\Users --top 20   Largest folders and files
 ```
 
-## Säkerhet
+## Safety
 
-- Bara filer inom kategoriernas egna mappar kan tas bort. Allt annat stoppas av `SafetyGuard`.
-- Windows, Program Files, Dokument, Skrivbord, Bilder, OneDrive och liknande är skyddade.
-- Länkar och junctions följs aldrig.
-- Filer som ändrats de senaste 24 timmarna lämnas kvar som standard.
-- För webbläsare rensas bara cachemappar, aldrig cookies, historik eller lösenord.
-- Varje rensning loggas i `%LOCALAPPDATA%\WinClean\logs`.
+- Only files inside the categories' own folders can be removed. Everything else is stopped by `SafetyGuard`.
+- Windows, Program Files, Documents, Desktop, Pictures, OneDrive and similar are protected.
+- Links and junctions are never followed.
+- Files changed in the last 24 hours are kept by default.
+- For browsers, only cache folders are cleaned, never cookies, history or passwords.
+- Every cleanup is logged in `%LOCALAPPDATA%\WinClean\logs`.
 
-## Licens
+## License
 
 MIT

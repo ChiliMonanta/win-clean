@@ -9,7 +9,7 @@ public interface IRecycleBin
     void Empty();
 }
 
-/// <summary>Papperskorgen på alla enheter, via Shell-API.</summary>
+/// <summary>The Recycle Bin on all drives, through the Shell API.</summary>
 public sealed class WindowsRecycleBin : IRecycleBin
 {
     private const uint SherbNoConfirmation = 0x1;
@@ -25,7 +25,7 @@ public sealed class WindowsRecycleBin : IRecycleBin
 
     public void Empty()
     {
-        // Ett felvärde här betyder oftast bara att papperskorgen redan var tom.
+        // An error value here usually just means the Recycle Bin was already empty.
         _ = SHEmptyRecycleBin(IntPtr.Zero, null, SherbNoConfirmation | SherbNoProgressUi | SherbNoSound);
     }
 

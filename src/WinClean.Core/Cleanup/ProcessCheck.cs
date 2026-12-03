@@ -4,7 +4,7 @@ namespace WinClean.Core.Cleanup;
 
 public static class ProcessCheck
 {
-    /// <summary>Sant om kategorin hör till ett program (t.ex. en webbläsare) som är igång just nu.</summary>
+    /// <summary>True if the category belongs to a program (e.g. a browser) that is running right now.</summary>
     public static bool IsRunning(CleanupCategory category) =>
         category.ProcessName is { } name && IsRunning(name);
 

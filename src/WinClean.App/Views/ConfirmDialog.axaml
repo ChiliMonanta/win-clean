@@ -11,7 +11,7 @@
       <TextBlock x:Name="OptionText" TextWrapping="Wrap" />
     </CheckBox>
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-      <Button x:Name="CancelButton" Content="Avbryt" IsCancel="True" />
+      <Button x:Name="CancelButton" Content="Cancel" IsCancel="True" />
       <Button x:Name="ConfirmButton" Classes="accent" IsDefault="True" />
     </StackPanel>
   </StackPanel>

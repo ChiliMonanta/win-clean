@@ -6,13 +6,13 @@
 
   <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="24">
 
-    <!-- Rubrik -->
+    <!-- Header -->
     <StackPanel Spacing="4">
-      <TextBlock Text="Rensa tempfiler" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Text="Clean temp files" FontSize="24" FontWeight="SemiBold" />
       <TextBlock Text="{Binding SummaryText}" Opacity="0.7" />
     </StackPanel>
 
-    <!-- Kategorier -->
+    <!-- Categories -->
     <Border Grid.Row="1" Margin="0,16"
             BorderThickness="1" CornerRadius="6"
             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
@@ -43,20 +43,20 @@
       </ScrollViewer>
     </Border>
 
-    <!-- Inställningar och knappar -->
+    <!-- Options and buttons -->
     <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
-      <TextBlock Text="Lämna filer nyare än" VerticalAlignment="Center" />
+      <TextBlock Text="Keep files newer than" VerticalAlignment="Center" />
       <NumericUpDown Grid.Column="1" Value="{Binding MinAgeHours}"
                      Minimum="0" Maximum="8760" Increment="1" FormatString="0"
                      Width="120" Margin="8,0" />
-      <TextBlock Grid.Column="2" Text="timmar" VerticalAlignment="Center" />
-      <CheckBox Grid.Column="3" Content="Torrkörning" IsChecked="{Binding DryRun}" Margin="24,0,0,0"
-                ToolTip.Tip="Visa vad som skulle tas bort utan att ta bort något" />
+      <TextBlock Grid.Column="2" Text="hours" VerticalAlignment="Center" />
+      <CheckBox Grid.Column="3" Content="Dry run" IsChecked="{Binding DryRun}" Margin="24,0,0,0"
+                ToolTip.Tip="Show what would be removed without removing anything" />
 
-      <Button Grid.Column="5" Content="Avbryt" Command="{Binding CancelCommand}"
+      <Button Grid.Column="5" Content="Cancel" Command="{Binding CancelCommand}"
               IsVisible="{Binding IsBusy}" Margin="0,0,8,0" />
-      <Button Grid.Column="6" Content="Skanna" Command="{Binding ScanCommand}" Margin="0,0,8,0" />
-      <Button Grid.Column="7" Content="Rensa valda" Classes="accent" Command="{Binding CleanCommand}" />
+      <Button Grid.Column="6" Content="Scan" Command="{Binding ScanCommand}" Margin="0,0,8,0" />
+      <Button Grid.Column="7" Content="Clean selected" Classes="accent" Command="{Binding CleanCommand}" />
     </Grid>
 
     <!-- Status -->
@@ -64,10 +64,10 @@
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
                    Width="120" Margin="0,0,12,0" VerticalAlignment="Center" />
       <TextBlock Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap" />
-      <Button Grid.Column="2" Content="Starta om som administratör"
+      <Button Grid.Column="2" Content="Restart as administrator"
               Command="{Binding RestartAsAdminCommand}"
               IsVisible="{Binding ShowAdminButton}"
-              ToolTip.Tip="Behövs för att rensa Windows temp" />
+              ToolTip.Tip="Needed to clean Windows temp" />
     </Grid>
   </Grid>
 </UserControl>

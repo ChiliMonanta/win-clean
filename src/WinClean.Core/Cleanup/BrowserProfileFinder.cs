@@ -1,6 +1,6 @@
 namespace WinClean.Core.Cleanup;
 
-/// <summary>Hittar webbläsarprofiler och deras cachemappar. Rör aldrig cookies, historik eller lösenord.</summary>
+/// <summary>Finds browser profiles and their cache folders. Never touches cookies, history or passwords.</summary>
 public static class BrowserProfileFinder
 {
     private static readonly string[] ChromiumCacheFolders =
@@ -10,7 +10,7 @@ public static class BrowserProfileFinder
         "GPUCache",
     ];
 
-    /// <summary>Profiler i Edge/Chrome: varje undermapp i User Data som innehåller filen Preferences.</summary>
+    /// <summary>Edge/Chrome profiles: every subfolder of User Data that contains a Preferences file.</summary>
     public static IReadOnlyList<string> FindChromiumProfiles(string userDataDir)
     {
         try
@@ -31,7 +31,7 @@ public static class BrowserProfileFinder
         }
     }
 
-    /// <summary>Profiler i Firefox: varje mapp under Profiles.</summary>
+    /// <summary>Firefox profiles: every folder under Profiles.</summary>
     public static IReadOnlyList<string> FindFirefoxProfiles(string profilesDir)
     {
         try

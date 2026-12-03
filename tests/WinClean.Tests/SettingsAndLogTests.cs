@@ -1,4 +1,3 @@
-using System.Globalization;
 using WinClean.Core;
 using WinClean.Core.Cleanup;
 using WinClean.Core.Settings;
@@ -23,7 +22,7 @@ public class SettingsAndLogTests
     {
         using var dir = new TestDirectory();
         var file = dir.Combine("settings.json");
-        File.WriteAllText(file, "{ det här är inte json");
+        File.WriteAllText(file, "{ this is not json");
 
         var settings = new SettingsStore(file).Load();
 
@@ -61,16 +60,16 @@ public class SettingsAndLogTests
 
         var lines = File.ReadAllLines(dir.Combine("logs", "cleanup-2026-12.log"));
         var line = Assert.Single(lines);
-        Assert.StartsWith("2026-12-03 16:30:00\tuser-temp\t12 filer\t2048 byte\t3", line);
+        Assert.StartsWith("2026-12-03 16:30:00\tuser-temp\t12 files\t2048 bytes\t3 skipped", line);
     }
 
     [Theory]
     [InlineData(500, "500 B")]
     [InlineData(2_048, "2 KB")]
-    [InlineData(5_242_880, "5,0 MB")]
-    [InlineData(1_342_177_280, "1,25 GB")]
-    public void Sizes_are_formatted_in_swedish(long bytes, string expected)
+    [InlineData(5_242_880, "5.0 MB")]
+    [InlineData(1_342_177_280, "1.25 GB")]
+    public void Sizes_are_formatted_in_english(long bytes, string expected)
     {
-        Assert.Equal(expected, SizeFormatter.Format(bytes, CultureInfo.GetCultureInfo("sv-SE")));
+        Assert.Equal(expected, SizeFormatter.Format(bytes));
     }
 }

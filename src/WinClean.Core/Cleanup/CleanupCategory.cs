@@ -2,17 +2,17 @@ namespace WinClean.Core.Cleanup;
 
 public enum CategoryType
 {
-    /// <summary>Filer och mappar under en eller flera rotmappar.</summary>
+    /// <summary>Files and folders under one or more root folders.</summary>
     Files,
 
-    /// <summary>Papperskorgen, hanteras via Windows Shell-API.</summary>
+    /// <summary>The Recycle Bin, handled through the Windows Shell API.</summary>
     RecycleBin,
 }
 
 /// <summary>
-/// En rotmapp som ska rensas. Bara poster direkt under roten som matchar
-/// <see cref="SearchPattern"/> räknas; matchande mappar rensas rekursivt.
-/// Roten själv tas aldrig bort.
+/// A root folder to clean. Only entries directly under the root that match
+/// <see cref="SearchPattern"/> count; matching folders are cleaned recursively.
+/// The root itself is never removed.
 /// </summary>
 public sealed record CleanupTarget(string Root, string SearchPattern = "*");
 
@@ -25,6 +25,6 @@ public sealed record CleanupCategory(
     bool SelectedByDefault = true,
     string? ProcessName = null)
 {
-    /// <summary>Sant om kategorin har något att titta på på den här datorn.</summary>
+    /// <summary>True if the category has anything to look at on this computer.</summary>
     public bool IsAvailable => Type == CategoryType.RecycleBin || Targets.Any(t => Directory.Exists(t.Root));
 }

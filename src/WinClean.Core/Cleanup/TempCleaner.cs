@@ -3,7 +3,7 @@ using WinClean.Core.Safety;
 
 namespace WinClean.Core.Cleanup;
 
-/// <summary>Mäter och rensar tempkategorier. Varje borttagning kontrolleras av <see cref="SafetyGuard"/>.</summary>
+/// <summary>Measures and cleans temp categories. Every deletion is checked by <see cref="SafetyGuard"/>.</summary>
 public sealed class TempCleaner
 {
     private const int MaxPlannedFiles = 10_000;
@@ -17,7 +17,7 @@ public sealed class TempCleaner
         _recycleBin = recycleBin ?? new WindowsRecycleBin();
     }
 
-    /// <summary>En rensare där bara kategoriernas egna rotmappar är godkända och standardskydden gäller.</summary>
+    /// <summary>A cleaner where only the categories' own root folders are allowed and the default protections apply.</summary>
     public static TempCleaner CreateDefault(IEnumerable<CleanupCategory> categories)
     {
         var allowedRoots = categories.SelectMany(c => c.Targets).Select(t => t.Root);
@@ -109,7 +109,7 @@ public sealed class TempCleaner
         return run.ToResult(category.Id);
     }
 
-    /// <summary>Tillstånd för en enskild rensning.</summary>
+    /// <summary>State for a single cleanup.</summary>
     private sealed class Run(SafetyGuard guard, CleanupOptions options, DateTime cutoffUtc, CancellationToken ct)
     {
         private readonly List<string> _planned = [];
@@ -173,7 +173,7 @@ public sealed class TempCleaner
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Filen används av ett annat program eller vi saknar behörighet.
+                // The file is used by another program or we lack permission.
                 _locked++;
             }
         }
@@ -200,7 +200,7 @@ public sealed class TempCleaner
                 return;
             }
 
-            // Ta bara bort mappen om den blivit tom.
+            // Only remove the folder if it has become empty.
             try
             {
                 if (!dir.EnumerateFileSystemInfos("*", FileSystemWalk.Options).Any())
@@ -210,7 +210,7 @@ public sealed class TempCleaner
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Mappen används eller är inte tom längre; lämna den.
+                // The folder is in use or no longer empty; leave it.
             }
         }
 

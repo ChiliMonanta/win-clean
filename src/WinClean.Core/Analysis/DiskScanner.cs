@@ -10,7 +10,7 @@ public sealed record ScanProgress(long FilesScanned, long BytesScanned, string C
 
 public sealed record DiskScanResult(FolderNode Root, IReadOnlyList<FileEntry> LargestFiles, TimeSpan Duration);
 
-/// <summary>En mapp i skanningsträdet. Barnen är sorterade efter storlek, störst först.</summary>
+/// <summary>A folder in the scan tree. Children are sorted by size, largest first.</summary>
 public sealed class FolderNode
 {
     public FolderNode(string name, string fullPath)
@@ -23,29 +23,29 @@ public sealed class FolderNode
 
     public string FullPath { get; }
 
-    /// <summary>Total storlek inklusive alla undermappar.</summary>
+    /// <summary>Total size including all subfolders.</summary>
     public long Size { get; internal set; }
 
-    /// <summary>Totalt antal filer inklusive alla undermappar.</summary>
+    /// <summary>Total number of files including all subfolders.</summary>
     public long FileCount { get; internal set; }
 
-    /// <summary>Storlek på filer som ligger direkt i mappen.</summary>
+    /// <summary>Size of the files directly in this folder.</summary>
     public long LooseFilesSize { get; internal set; }
 
     public long LooseFileCount { get; internal set; }
 
-    /// <summary>Senaste ändring för någon fil i mappen eller dess undermappar.</summary>
+    /// <summary>Latest change of any file in the folder or its subfolders.</summary>
     public DateTime LastWriteUtc { get; internal set; }
 
-    /// <summary>Sant om mappen (eller delar av den) inte gick att läsa.</summary>
+    /// <summary>True if the folder (or parts of it) could not be read.</summary>
     public bool IsAccessDenied { get; internal set; }
 
     public List<FolderNode> Children { get; } = [];
 
-    /// <summary>Mappen ovanför, eller null för roten i skanningen.</summary>
+    /// <summary>The folder above, or null for the root of the scan.</summary>
     public FolderNode? Parent { get; internal set; }
 
-    /// <summary>Hittar mappen med given sökväg i trädet, eller null.</summary>
+    /// <summary>Finds the folder with the given path in the tree, or null.</summary>
     public FolderNode? FindFolder(string fullPath)
     {
         if (string.Equals(PathUtil.Normalize(fullPath), PathUtil.Normalize(FullPath), StringComparison.OrdinalIgnoreCase))
@@ -64,7 +64,7 @@ public sealed class FolderNode
         return null;
     }
 
-    /// <summary>Tar bort en undermapp ur trädet (t.ex. efter att den flyttats till papperskorgen).</summary>
+    /// <summary>Removes a subfolder from the tree (e.g. after it was moved to the Recycle Bin).</summary>
     public bool RemoveChild(FolderNode child)
     {
         if (!Children.Remove(child))
@@ -77,7 +77,7 @@ public sealed class FolderNode
         return true;
     }
 
-    /// <summary>Räknar bort en fil som låg direkt i den här mappen.</summary>
+    /// <summary>Subtracts a file that was directly in this folder.</summary>
     public void RemoveLooseFile(long size)
     {
         LooseFilesSize = Math.Max(0, LooseFilesSize - size);
@@ -95,12 +95,12 @@ public sealed class FolderNode
     }
 }
 
-/// <summary>Räknar ut storlek per mapp. Följer aldrig länkar eller junctions.</summary>
+/// <summary>Calculates the size of each folder. Never follows links or junctions.</summary>
 public sealed class DiskScanner
 {
     public int LargestFilesCount { get; init; } = 50;
 
-    /// <summary>Hur ofta förlopp rapporteras, i antal filer.</summary>
+    /// <summary>How often progress is reported, in number of files.</summary>
     public int ProgressInterval { get; init; } = 5_000;
 
     public async Task<DiskScanResult> ScanAsync(
@@ -111,14 +111,14 @@ public sealed class DiskScanner
         var rootDir = new DirectoryInfo(path);
         if (!rootDir.Exists)
         {
-            throw new DirectoryNotFoundException($"Hittar inte mappen: {path}");
+            throw new DirectoryNotFoundException($"Folder not found: {path}");
         }
 
         var state = new ScanState(LargestFilesCount, ProgressInterval, progress);
         var root = new FolderNode(rootDir.Name.Length > 0 ? rootDir.Name : rootDir.FullName, rootDir.FullName);
         var subdirs = ScanFilesInto(rootDir, root, state);
 
-        // Toppnivåns mappar skannas parallellt, resten av trädet sekventiellt per gren.
+        // Top-level folders are scanned in parallel, the rest of each branch sequentially.
         var children = new FolderNode[subdirs.Count];
         var parallel = new ParallelOptions
         {
@@ -159,7 +159,7 @@ public sealed class DiskScanner
         return node;
     }
 
-    /// <summary>Räknar filerna direkt i mappen och returnerar undermapparna.</summary>
+    /// <summary>Counts the files directly in the folder and returns its subfolders.</summary>
     private static List<DirectoryInfo> ScanFilesInto(DirectoryInfo dir, FolderNode node, ScanState state)
     {
         var subdirs = new List<DirectoryInfo>();
@@ -206,7 +206,7 @@ public sealed class DiskScanner
         return subdirs;
     }
 
-    /// <summary>Summerar barnen in i mappen och sorterar dem, störst först.</summary>
+    /// <summary>Adds up the children into the folder and sorts them, largest first.</summary>
     private static void Complete(FolderNode node)
     {
         long size = node.LooseFilesSize;
