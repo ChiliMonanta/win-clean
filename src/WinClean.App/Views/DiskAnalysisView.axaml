@@ -107,6 +107,7 @@
                         <MenuItem Header="Open" Command="{Binding OpenCommand}" IsVisible="{Binding IsFolder}" />
                         <MenuItem Header="Open in File Explorer" Command="{Binding OpenInExplorerCommand}" />
                         <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
+                        <MenuItem Header="Show program" Command="{Binding ShowProgramCommand}" IsVisible="{Binding IsFolder}" />
                         <Separator IsVisible="{Binding IsFolder}" />
                         <MenuItem Header="Move to Recycle Bin..." Command="{Binding MoveToRecycleBinCommand}"
                                   IsVisible="{Binding IsFolder}" />

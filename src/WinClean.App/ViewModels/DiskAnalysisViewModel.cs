@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using WinClean.App.Services;
 using WinClean.Core;
 using WinClean.Core.Analysis;
+using WinClean.Core.Apps;
 using WinClean.Core.IO;
 using WinClean.Core.Safety;
 using WinClean.Core.Settings;
@@ -17,6 +18,8 @@ public partial class DiskAnalysisViewModel : PageViewModel
     private readonly IRecycleBinMover _recycleBin;
     private readonly RecycleGuard _recycleGuard;
     private readonly AppSettings _settings;
+    private readonly AppsViewModel _apps;
+    private readonly NavigationService _navigation;
     private CancellationTokenSource? _cts;
 
     public DiskAnalysisViewModel(
@@ -24,8 +27,12 @@ public partial class DiskAnalysisViewModel : PageViewModel
         IAppEnvironment environment,
         IRecycleBinMover recycleBin,
         RecycleGuard recycleGuard,
-        AppSettings settings)
+        AppSettings settings,
+        AppsViewModel apps,
+        NavigationService navigation)
     {
+        _apps = apps;
+        _navigation = navigation;
         _dialogs = dialogs;
         _environment = environment;
         _recycleBin = recycleBin;
@@ -197,6 +204,22 @@ public partial class DiskAnalysisViewModel : PageViewModel
     }
 
     public void OpenInExplorer(string path) => _environment.OpenInExplorer(path);
+
+    /// <summary>Finds the installed program a folder belongs to and shows it on the Apps page.</summary>
+    public async Task ShowProgramAsync(string folderPath)
+    {
+        StatusText = "Looking for the program...";
+        var programs = await _apps.GetProgramsAsync();
+        var program = ProgramMatcher.FindForFolder(folderPath, programs);
+        if (program is null)
+        {
+            StatusText = $"No installed program was found for {folderPath}. Use Open in File Explorer to look at it.";
+            return;
+        }
+
+        StatusText = string.Empty;
+        _navigation.ShowProgram(program);
+    }
 
     public async Task CopyPathAsync(string path)
     {

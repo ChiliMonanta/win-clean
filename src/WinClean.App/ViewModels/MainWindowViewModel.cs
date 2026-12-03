@@ -1,20 +1,28 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using WinClean.App.Services;
 
 namespace WinClean.App.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
-    public MainWindowViewModel(CleanViewModel clean, DiskAnalysisViewModel diskAnalysis)
+    public MainWindowViewModel(
+        CleanViewModel clean, DiskAnalysisViewModel diskAnalysis, AppsViewModel apps, NavigationService navigation)
     {
         Clean = clean;
         Pages =
         [
             clean,
             diskAnalysis,
-            new PlaceholderViewModel("Apps", "The list of installed programs comes in milestone 4."),
+            apps,
         ];
         _selectedPage = clean;
+
+        navigation.ProgramRequested += async (_, program) =>
+        {
+            SelectedPage = apps;
+            await apps.SelectAsync(program);
+        };
     }
 
     public CleanViewModel Clean { get; }

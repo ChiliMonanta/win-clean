@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using WinClean.Core.Apps;
 using WinClean.Core.Cleanup;
 
 namespace WinClean.App.Services;
@@ -18,6 +19,15 @@ public interface IAppEnvironment
 
     /// <summary>Opens a folder in File Explorer, or shows a file selected in its folder.</summary>
     void OpenInExplorer(string path);
+
+    /// <summary>Opens Windows Settings > Apps, where Store apps are uninstalled.</summary>
+    void OpenWindowsAppSettings();
+
+    /// <summary>
+    /// Starts a program's own uninstaller and waits for it to exit.
+    /// False if it could not be started (for example if the user said no in the UAC prompt).
+    /// </summary>
+    Task<bool> RunUninstallerAsync(UninstallCommand command, CancellationToken ct = default);
 }
 
 public sealed class AppEnvironment : IAppEnvironment
@@ -67,5 +77,50 @@ public sealed class AppEnvironment : IAppEnvironment
         {
             // File Explorer could not be started; nothing more to do.
         }
+    }
+
+    public void OpenWindowsAppSettings()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("ms-settings:appsfeatures") { UseShellExecute = true })?.Dispose();
+        }
+        catch (Win32Exception)
+        {
+            // Settings could not be opened; nothing more to do.
+        }
+    }
+
+    public async Task<bool> RunUninstallerAsync(UninstallCommand command, CancellationToken ct = default)
+    {
+        Process? process;
+        try
+        {
+            // ShellExecute lets the uninstaller ask for administrator rights itself.
+            process = Process.Start(new ProcessStartInfo(command.FileName, command.Arguments) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+            return false;
+        }
+
+        if (process is null)
+        {
+            return true;
+        }
+
+        using (process)
+        {
+            try
+            {
+                await process.WaitForExitAsync(ct);
+            }
+            catch (InvalidOperationException)
+            {
+                // The process could not be watched; treat it as started.
+            }
+        }
+
+        return true;
     }
 }
