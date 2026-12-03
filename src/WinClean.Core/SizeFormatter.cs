@@ -4,12 +4,13 @@ namespace WinClean.Core;
 
 public static class SizeFormatter
 {
-    private static readonly CultureInfo Swedish = CultureInfo.GetCultureInfo("sv-SE");
+    /// <summary>The culture used for numbers shown in the app and the CLI.</summary>
+    public static CultureInfo Culture { get; } = CultureInfo.GetCultureInfo("en-US");
 
-    /// <summary>Formaterar byte som t.ex. "1,25 GB" eller "340 KB".</summary>
+    /// <summary>Formats bytes as e.g. "1.25 GB" or "340 KB".</summary>
     public static string Format(long bytes, CultureInfo? culture = null)
     {
-        var c = culture ?? Swedish;
+        var c = culture ?? Culture;
         const double kb = 1024;
         const double mb = kb * 1024;
         const double gb = mb * 1024;

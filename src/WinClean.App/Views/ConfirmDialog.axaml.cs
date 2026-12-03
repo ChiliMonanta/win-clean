@@ -4,9 +4,9 @@ namespace WinClean.App.Views;
 
 public partial class ConfirmDialog : Window
 {
-    // Krävs av XAML-förhandsvisningen.
+    // Required by the XAML previewer.
     public ConfirmDialog()
-        : this("Bekräfta", "Förhandsvisning", "OK", null)
+        : this("Confirm", "Preview", "OK", null)
     {
     }
 

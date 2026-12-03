@@ -4,11 +4,11 @@ namespace WinClean.Core.IO;
 
 public interface IRecycleBinMover
 {
-    /// <summary>Flyttar en fil eller mapp till papperskorgen. Falskt om det inte gick eller avbröts.</summary>
+    /// <summary>Moves a file or folder to the Recycle Bin. False if it failed or was aborted.</summary>
     bool MoveToRecycleBin(string path);
 }
 
-/// <summary>Flyttar till papperskorgen via Shell-API, så att det går att ångra.</summary>
+/// <summary>Moves to the Recycle Bin through the Shell API, so it can be undone.</summary>
 public sealed class ShellRecycleBinMover : IRecycleBinMover
 {
     private const uint FoDelete = 0x0003;
@@ -17,7 +17,7 @@ public sealed class ShellRecycleBinMover : IRecycleBinMover
     private const ushort FofAllowUndo = 0x0040;
     private const ushort FofNoErrorUi = 0x0400;
 
-    // Varnar om något är för stort för papperskorgen och annars skulle raderas permanent.
+    // Warns if something is too large for the Recycle Bin and would otherwise be deleted permanently.
     private const ushort FofWantNukeWarning = 0x4000;
 
     public bool MoveToRecycleBin(string path)

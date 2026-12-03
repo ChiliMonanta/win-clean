@@ -11,7 +11,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      # Repot använder SHA-256-hashar, som actions/checkout inte stöder ännu.
+      # The repository uses SHA-256 hashes, which actions/checkout does not support yet.
       - name: Checkout
         shell: bash
         run: |

@@ -2,13 +2,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace WinClean.App.ViewModels;
 
-/// <summary>En sida i navigeringen till vänster.</summary>
+/// <summary>A page in the navigation on the left.</summary>
 public abstract class PageViewModel : ObservableObject
 {
     public abstract string Title { get; }
 }
 
-/// <summary>Platshållare för sidor som kommer i senare milstolpar.</summary>
+/// <summary>Placeholder for pages that come in later milestones.</summary>
 public sealed class PlaceholderViewModel(string title, string message) : PageViewModel
 {
     public override string Title { get; } = title;

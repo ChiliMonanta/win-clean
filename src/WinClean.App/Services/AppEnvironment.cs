@@ -6,17 +6,17 @@ using WinClean.Core.Cleanup;
 
 namespace WinClean.App.Services;
 
-/// <summary>Det appen behöver veta om omgivningen. Ett gränssnitt så att det går att byta ut i tester.</summary>
+/// <summary>What the app needs to know about its environment. An interface so it can be replaced in tests.</summary>
 public interface IAppEnvironment
 {
     bool IsAdministrator { get; }
 
     bool IsRunning(CleanupCategory category);
 
-    /// <summary>Startar om appen som administratör. Falskt om användaren sa nej i UAC-rutan.</summary>
+    /// <summary>Restarts the app as administrator. False if the user said no in the UAC prompt.</summary>
     bool RestartAsAdministrator();
 
-    /// <summary>Öppnar en mapp i Utforskaren, eller visar en fil markerad i sin mapp.</summary>
+    /// <summary>Opens a folder in File Explorer, or shows a file selected in its folder.</summary>
     void OpenInExplorer(string path);
 }
 
@@ -44,7 +44,7 @@ public sealed class AppEnvironment : IAppEnvironment
         }
         catch (Win32Exception)
         {
-            // Användaren tryckte Nej i UAC-rutan.
+            // The user pressed No in the UAC prompt.
             return false;
         }
 
@@ -65,7 +65,7 @@ public sealed class AppEnvironment : IAppEnvironment
         }
         catch (Win32Exception)
         {
-            // Utforskaren gick inte att starta; inget mer att göra.
+            // File Explorer could not be started; nothing more to do.
         }
     }
 }

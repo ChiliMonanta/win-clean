@@ -3,7 +3,7 @@ using WinClean.Core.Cleanup;
 
 namespace WinClean.App.ViewModels;
 
-/// <summary>En rad i listan på sidan Rensa.</summary>
+/// <summary>A row in the list on the Clean page.</summary>
 public partial class CategoryItemViewModel : ObservableObject
 {
     public CategoryItemViewModel(CleanupCategory category, bool isEnabled, string note, bool isSelected)

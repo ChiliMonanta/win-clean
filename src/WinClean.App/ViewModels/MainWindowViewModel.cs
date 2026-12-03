@@ -12,7 +12,7 @@ public partial class MainWindowViewModel : ObservableObject
         [
             clean,
             diskAnalysis,
-            new PlaceholderViewModel("Appar", "Listan över installerade program kommer i milstolpe 4."),
+            new PlaceholderViewModel("Apps", "The list of installed programs comes in milestone 4."),
         ];
         _selectedPage = clean;
     }

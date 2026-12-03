@@ -9,7 +9,7 @@ public sealed record DriveSummary(string RootPath, string Label, long TotalBytes
 
 public static class DriveList
 {
-    /// <summary>Lokala och flyttbara enheter som är redo att läsas.</summary>
+    /// <summary>Local and removable drives that are ready to be read.</summary>
     public static IReadOnlyList<DriveSummary> GetDrives()
     {
         var result = new List<DriveSummary>();
@@ -22,12 +22,12 @@ public static class DriveList
                     continue;
                 }
 
-                var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Lokal disk" : drive.VolumeLabel;
+                var label = string.IsNullOrWhiteSpace(drive.VolumeLabel) ? "Local Disk" : drive.VolumeLabel;
                 result.Add(new DriveSummary(drive.RootDirectory.FullName, label, drive.TotalSize, drive.TotalFreeSpace));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // Enheten försvann eller gick inte att läsa; hoppa över den.
+                // The drive disappeared or could not be read; skip it.
             }
         }
 

@@ -74,7 +74,7 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Inställningarna är inte kritiska; nästa start använder standardvärden.
+            // Settings are not critical; the next start uses the defaults.
         }
     }
 }

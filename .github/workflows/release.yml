@@ -1,10 +1,10 @@
 name: Release
 
-# Två sätt att göra en release:
-#  1. Höj <Version> i Directory.Build.props och lägg till release-notes/v<version>.md
-#     på main. Taggen skapas då av GitHub när releasen publiceras.
-#  2. Pusha en tagg, t.ex. git tag v0.2.0 && git push origin v0.2.0
-# Finns releasen redan händer ingenting.
+# Two ways to make a release:
+#  1. Bump <Version> in Directory.Build.props and add release-notes/v<version>.md
+#     on main. GitHub creates the tag when the release is published.
+#  2. Push a tag, e.g. git tag v0.2.0 && git push origin v0.2.0
+# If the release already exists, nothing happens.
 on:
   push:
     branches: [main]
@@ -20,7 +20,7 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      # Repot använder SHA-256-hashar, som actions/checkout inte stöder ännu.
+      # The repository uses SHA-256 hashes, which actions/checkout does not support yet.
       - name: Checkout
         shell: bash
         run: |
@@ -44,14 +44,14 @@ jobs:
             version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n 1)
           fi
           if [ -z "$version" ]; then
-            echo "Hittar ingen version." >&2
+            echo "No version found." >&2
             exit 1
           fi
           tag="v${version}"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           if gh release view "$tag" --repo "${{ github.repository }}" > /dev/null 2>&1; then
-            echo "Release ${tag} finns redan, hoppar över."
+            echo "Release ${tag} already exists, skipping."
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"

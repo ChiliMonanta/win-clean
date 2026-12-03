@@ -8,8 +8,8 @@ internal static class Program
     public static void Main(string[] args) =>
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
-    // Används även av förhandsvisningen i VS Code.
-    // Bara Windows-delen av Avalonia, så att inga Linux-paket följer med.
+    // Also used by the XAML previewer in VS Code.
+    // Only the Windows part of Avalonia, so no Linux packages are pulled in.
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UseWin32()

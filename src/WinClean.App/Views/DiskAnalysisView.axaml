@@ -7,13 +7,13 @@
 
   <Grid RowDefinitions="Auto,*,Auto" Margin="24">
 
-    <!-- Rubrik -->
+    <!-- Header -->
     <StackPanel Spacing="4">
-      <TextBlock Text="Diskanalys" FontSize="24" FontWeight="SemiBold" />
-      <TextBlock Text="Se vilka mappar och filer som tar mest plats." Opacity="0.7" />
+      <TextBlock Text="Disk analysis" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Text="See which folders and files take up the most space." Opacity="0.7" />
     </StackPanel>
 
-    <!-- 1. Välj enhet eller mapp -->
+    <!-- 1. Choose a drive or folder -->
     <ScrollViewer Grid.Row="1" Margin="0,16" IsVisible="{Binding ShowDrives}">
       <StackPanel Spacing="12">
         <ItemsControl ItemsSource="{Binding Drives}">
@@ -30,7 +30,7 @@
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                   <ProgressBar Value="{Binding UsedPercent}" Minimum="0" Maximum="100" Height="8" />
                   <TextBlock Text="{Binding UsageText}" FontSize="12" Opacity="0.7" />
-                  <Button Content="Analysera" HorizontalAlignment="Left"
+                  <Button Content="Analyze" HorizontalAlignment="Left"
                           Command="{Binding $parent[UserControl].((vm:DiskAnalysisViewModel)DataContext).ScanDriveCommand}"
                           CommandParameter="{Binding}" />
                 </StackPanel>
@@ -38,24 +38,24 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Button Content="Välj en mapp..." Command="{Binding ScanFolderCommand}" />
+        <Button Content="Choose a folder..." Command="{Binding ScanFolderCommand}" />
       </StackPanel>
     </ScrollViewer>
 
-    <!-- 2. Skanning pågår -->
+    <!-- 2. Scan in progress -->
     <StackPanel Grid.Row="1" Margin="0,48" Spacing="12" MaxWidth="560"
                 HorizontalAlignment="Center" VerticalAlignment="Top"
                 IsVisible="{Binding IsScanning}">
-      <TextBlock Text="Skannar..." FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+      <TextBlock Text="Scanning..." FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
       <ProgressBar IsIndeterminate="True" />
       <TextBlock Text="{Binding ProgressText}" TextWrapping="Wrap" TextAlignment="Center" Opacity="0.8" />
-      <Button Content="Avbryt" Command="{Binding CancelCommand}" HorizontalAlignment="Center" />
+      <Button Content="Cancel" Command="{Binding CancelCommand}" HorizontalAlignment="Center" />
     </StackPanel>
 
-    <!-- 3. Resultat -->
+    <!-- 3. Result -->
     <Grid Grid.Row="1" Margin="0,16,0,8" RowDefinitions="Auto,Auto,*" IsVisible="{Binding ShowResult}">
 
-      <!-- Verktygsrad -->
+      <!-- Toolbar -->
       <Grid ColumnDefinitions="*,Auto">
         <ItemsControl ItemsSource="{Binding Breadcrumbs}" VerticalAlignment="Center">
           <ItemsControl.ItemsPanel>
@@ -75,9 +75,9 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-          <Button Content="Upp" Command="{Binding UpCommand}" ToolTip.Tip="Gå upp en nivå (Backsteg)" />
-          <Button Content="Skanna om" Command="{Binding RescanCommand}" />
-          <Button Content="Byt enhet" Command="{Binding BackToDrivesCommand}" />
+          <Button Content="Up" Command="{Binding UpCommand}" ToolTip.Tip="Go up one level (Backspace)" />
+          <Button Content="Rescan" Command="{Binding RescanCommand}" />
+          <Button Content="Change drive" Command="{Binding BackToDrivesCommand}" />
         </StackPanel>
       </Grid>
 
@@ -85,15 +85,15 @@
 
       <TabControl Grid.Row="2" Padding="0,8,0,0">
 
-        <!-- Mappar -->
-        <TabItem Header="Mappar">
+        <!-- Folders -->
+        <TabItem Header="Folders">
           <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,160,70,100,90,100" Margin="12,0,12,6" Opacity="0.7">
-              <TextBlock Text="Namn" />
-              <TextBlock Grid.Column="2" Text="Andel" TextAlignment="Right" />
-              <TextBlock Grid.Column="3" Text="Storlek" TextAlignment="Right" />
-              <TextBlock Grid.Column="4" Text="Filer" TextAlignment="Right" />
-              <TextBlock Grid.Column="5" Text="Ändrad" TextAlignment="Right" />
+              <TextBlock Text="Name" />
+              <TextBlock Grid.Column="2" Text="Share" TextAlignment="Right" />
+              <TextBlock Grid.Column="3" Text="Size" TextAlignment="Right" />
+              <TextBlock Grid.Column="4" Text="Files" TextAlignment="Right" />
+              <TextBlock Grid.Column="5" Text="Modified" TextAlignment="Right" />
             </Grid>
             <ListBox Grid.Row="1" ItemsSource="{Binding Entries}"
                      SelectedItem="{Binding SelectedEntry}"
@@ -104,11 +104,11 @@
                   <Grid ColumnDefinitions="*,160,70,100,90,100" Background="Transparent">
                     <Grid.ContextMenu>
                       <ContextMenu>
-                        <MenuItem Header="Öppna" Command="{Binding OpenCommand}" IsVisible="{Binding IsFolder}" />
-                        <MenuItem Header="Öppna i Utforskaren" Command="{Binding OpenInExplorerCommand}" />
-                        <MenuItem Header="Kopiera sökväg" Command="{Binding CopyPathCommand}" />
+                        <MenuItem Header="Open" Command="{Binding OpenCommand}" IsVisible="{Binding IsFolder}" />
+                        <MenuItem Header="Open in File Explorer" Command="{Binding OpenInExplorerCommand}" />
+                        <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
                         <Separator IsVisible="{Binding IsFolder}" />
-                        <MenuItem Header="Flytta till papperskorgen..." Command="{Binding MoveToRecycleBinCommand}"
+                        <MenuItem Header="Move to Recycle Bin..." Command="{Binding MoveToRecycleBinCommand}"
                                   IsVisible="{Binding IsFolder}" />
                       </ContextMenu>
                     </Grid.ContextMenu>
@@ -129,13 +129,13 @@
           </Grid>
         </TabItem>
 
-        <!-- Största filerna -->
-        <TabItem Header="Största filerna">
+        <!-- Largest files -->
+        <TabItem Header="Largest files">
           <Grid RowDefinitions="Auto,*">
             <Grid ColumnDefinitions="*,100,100" Margin="12,0,12,6" Opacity="0.7">
-              <TextBlock Text="Fil" />
-              <TextBlock Grid.Column="1" Text="Storlek" TextAlignment="Right" />
-              <TextBlock Grid.Column="2" Text="Ändrad" TextAlignment="Right" />
+              <TextBlock Text="File" />
+              <TextBlock Grid.Column="1" Text="Size" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Text="Modified" TextAlignment="Right" />
             </Grid>
             <ListBox Grid.Row="1" ItemsSource="{Binding LargestFiles}">
               <ListBox.ItemTemplate>
@@ -143,10 +143,10 @@
                   <Grid ColumnDefinitions="*,100,100" Background="Transparent">
                     <Grid.ContextMenu>
                       <ContextMenu>
-                        <MenuItem Header="Visa i Utforskaren" Command="{Binding OpenInExplorerCommand}" />
-                        <MenuItem Header="Kopiera sökväg" Command="{Binding CopyPathCommand}" />
+                        <MenuItem Header="Show in File Explorer" Command="{Binding OpenInExplorerCommand}" />
+                        <MenuItem Header="Copy path" Command="{Binding CopyPathCommand}" />
                         <Separator />
-                        <MenuItem Header="Flytta till papperskorgen..." Command="{Binding MoveToRecycleBinCommand}" />
+                        <MenuItem Header="Move to Recycle Bin..." Command="{Binding MoveToRecycleBinCommand}" />
                       </ContextMenu>
                     </Grid.ContextMenu>
                     <StackPanel>

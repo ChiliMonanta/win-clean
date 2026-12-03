@@ -4,17 +4,17 @@ using WinClean.App.Views;
 
 namespace WinClean.App.Services;
 
-/// <summary>Svar från en bekräftelsedialog.</summary>
-/// <param name="Confirmed">Användaren valde att fortsätta.</param>
-/// <param name="OptionChecked">Det extra valet i dialogen var ikryssat.</param>
+/// <summary>Answer from a confirmation dialog.</summary>
+/// <param name="Confirmed">The user chose to continue.</param>
+/// <param name="OptionChecked">The extra option in the dialog was checked.</param>
 public sealed record ConfirmResult(bool Confirmed, bool OptionChecked);
 
-/// <summary>Dialoger och annat som kräver huvudfönstret.</summary>
+/// <summary>Dialogs and other things that need the main window.</summary>
 public interface IDialogService
 {
     Task<ConfirmResult> ConfirmAsync(string title, string message, string confirmText, string? optionText = null);
 
-    /// <summary>Låter användaren välja en mapp. Null om dialogen avbröts.</summary>
+    /// <summary>Lets the user pick a folder. Null if the dialog was cancelled.</summary>
     Task<string?> PickFolderAsync(string title);
 
     Task CopyTextAsync(string text);
