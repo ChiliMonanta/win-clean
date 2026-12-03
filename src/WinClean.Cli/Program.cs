@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using WinClean.Core;
 using WinClean.Core.Analysis;
@@ -234,22 +233,7 @@ async Task<int> AnalyzeAsync(string[] options)
     return 0;
 }
 
-static bool IsRunning(CleanupCategory category)
-{
-    if (category.ProcessName is null)
-    {
-        return false;
-    }
-
-    var processes = Process.GetProcessesByName(category.ProcessName);
-    var running = processes.Length > 0;
-    foreach (var process in processes)
-    {
-        process.Dispose();
-    }
-
-    return running;
-}
+static bool IsRunning(CleanupCategory category) => ProcessCheck.IsRunning(category);
 
 static int Unknown(string command)
 {

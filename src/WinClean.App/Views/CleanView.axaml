@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinClean.App.ViewModels"
+             x:Class="WinClean.App.Views.CleanView"
+             x:DataType="vm:CleanViewModel">
+
+  <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="24">
+
+    <!-- Rubrik -->
+    <StackPanel Spacing="4">
+      <TextBlock Text="Rensa tempfiler" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Text="{Binding SummaryText}" Opacity="0.7" />
+    </StackPanel>
+
+    <!-- Kategorier -->
+    <Border Grid.Row="1" Margin="0,16"
+            BorderThickness="1" CornerRadius="6"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Items}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CategoryItemViewModel">
+              <Border Padding="16,10" BorderThickness="0,0,0,1"
+                      BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                  <CheckBox IsChecked="{Binding IsSelected}"
+                            IsEnabled="{Binding IsEnabled}"
+                            VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Margin="8,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Note}" FontSize="12" Opacity="0.7"
+                               IsVisible="{Binding HasNote}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="2" Text="{Binding ResultText}"
+                             Margin="16,0" Opacity="0.8" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Text="{Binding SizeText}"
+                             MinWidth="90" TextAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+
+    <!-- Inställningar och knappar -->
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+      <TextBlock Text="Lämna filer nyare än" VerticalAlignment="Center" />
+      <NumericUpDown Grid.Column="1" Value="{Binding MinAgeHours}"
+                     Minimum="0" Maximum="8760" Increment="1" FormatString="0"
+                     Width="120" Margin="8,0" />
+      <TextBlock Grid.Column="2" Text="timmar" VerticalAlignment="Center" />
+      <CheckBox Grid.Column="3" Content="Torrkörning" IsChecked="{Binding DryRun}" Margin="24,0,0,0"
+                ToolTip.Tip="Visa vad som skulle tas bort utan att ta bort något" />
+
+      <Button Grid.Column="5" Content="Avbryt" Command="{Binding CancelCommand}"
+              IsVisible="{Binding IsBusy}" Margin="0,0,8,0" />
+      <Button Grid.Column="6" Content="Skanna" Command="{Binding ScanCommand}" Margin="0,0,8,0" />
+      <Button Grid.Column="7" Content="Rensa valda" Classes="accent" Command="{Binding CleanCommand}" />
+    </Grid>
+
+    <!-- Status -->
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0" MinHeight="32">
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
+                   Width="120" Margin="0,0,12,0" VerticalAlignment="Center" />
+      <TextBlock Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button Grid.Column="2" Content="Starta om som administratör"
+              Command="{Binding RestartAsAdminCommand}"
+              IsVisible="{Binding ShowAdminButton}"
+              ToolTip.Tip="Behövs för att rensa Windows temp" />
+    </Grid>
+  </Grid>
+</UserControl>

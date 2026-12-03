@@ -32,6 +32,15 @@ jobs:
       - name: Test
         run: dotnet test WinClean.slnx --configuration Release --no-build --logger "console;verbosity=normal"
 
+      - name: Publish app
+        run: dotnet publish src/WinClean.App/WinClean.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true --output out/app
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: winclean-app-win-x64
+          path: out/app/WinClean.exe
+
       - name: Publish CLI
         run: dotnet publish src/WinClean.Cli/WinClean.Cli.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true --output out/cli
 

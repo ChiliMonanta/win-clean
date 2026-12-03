@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="WinClean.App.Views.ConfirmDialog"
+        Width="460" SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24" Spacing="16">
+    <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+    <CheckBox x:Name="OptionBox" IsVisible="False">
+      <TextBlock x:Name="OptionText" TextWrapping="Wrap" />
+    </CheckBox>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="CancelButton" Content="Avbryt" IsCancel="True" />
+      <Button x:Name="ConfirmButton" Classes="accent" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -7,13 +7,14 @@ Rensar tempfiler i Windows och visar vilka mappar som tar mest plats, så att du
 | Milstolpe | Innehåll | Status |
 | --- | --- | --- |
 | 1. Kärna | Skanning, rensning, skyddsregler, tester, konsolprogram | Klar |
-| 2. Rensa-vyn | Avalonia-app med vyn Rensa | Ej påbörjad |
+| 2. Rensa-vyn | Avalonia-app med vyn Rensa | Klar |
 | 3. Diskanalys | Trädvy, avbrytbar skanning, största filer | Ej påbörjad |
 | 4. Appar och leverans | Installerade program, tema, single-file-exe | Ej påbörjad |
 
 ## Projekt
 
 ```
+src/WinClean.App     Avalonia-appen (MVVM).
 src/WinClean.Core    Logik: rensning, diskanalys, skyddsregler. Inget UI.
 src/WinClean.Cli     Enkelt konsolprogram för att prova kärnan.
 tests/WinClean.Tests xUnit-tester.
@@ -28,7 +29,9 @@ dotnet build WinClean.slnx
 dotnet test WinClean.slnx
 ```
 
-GitHub Actions bygger och testar på Windows vid varje push. En färdig `winclean.exe` finns att ladda ner under fliken Actions.
+GitHub Actions bygger och testar på Windows vid varje push. Färdiga `WinClean.exe` (appen) och `winclean.exe` (konsolprogrammet) finns att ladda ner under fliken Actions.
+
+Kör appen lokalt med `dotnet run --project src/WinClean.App`.
 
 ## Konsolprogrammet
 
