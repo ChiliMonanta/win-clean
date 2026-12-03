@@ -1,0 +1,54 @@
+# WinClean
+
+Rensar tempfiler i Windows och visar vilka mappar som tar mest plats, så att du kan avinstallera eller flytta det som inte behövs.
+
+## Status
+
+| Milstolpe | Innehåll | Status |
+| --- | --- | --- |
+| 1. Kärna | Skanning, rensning, skyddsregler, tester, konsolprogram | Klar |
+| 2. Rensa-vyn | Avalonia-app med vyn Rensa | Ej påbörjad |
+| 3. Diskanalys | Trädvy, avbrytbar skanning, största filer | Ej påbörjad |
+| 4. Appar och leverans | Installerade program, tema, single-file-exe | Ej påbörjad |
+
+## Projekt
+
+```
+src/WinClean.Core    Logik: rensning, diskanalys, skyddsregler. Inget UI.
+src/WinClean.Cli     Enkelt konsolprogram för att prova kärnan.
+tests/WinClean.Tests xUnit-tester.
+```
+
+Kräver .NET 10 SDK. Utvecklas i VS Code med C# Dev Kit.
+
+## Bygga och testa
+
+```
+dotnet build WinClean.slnx
+dotnet test WinClean.slnx
+```
+
+GitHub Actions bygger och testar på Windows vid varje push. En färdig `winclean.exe` finns att ladda ner under fliken Actions.
+
+## Konsolprogrammet
+
+```
+winclean scan                        Visa tempkategorier och storlek
+winclean clean --dry-run             Visa vad som skulle tas bort
+winclean clean                       Rensa förvalda kategorier
+winclean clean user-temp --yes       Rensa en kategori utan fråga
+winclean analyze C:\Users --top 20   Största mappar och filer
+```
+
+## Säkerhet
+
+- Bara filer inom kategoriernas egna mappar kan tas bort. Allt annat stoppas av `SafetyGuard`.
+- Windows, Program Files, Dokument, Skrivbord, Bilder, OneDrive och liknande är skyddade.
+- Länkar och junctions följs aldrig.
+- Filer som ändrats de senaste 24 timmarna lämnas kvar som standard.
+- För webbläsare rensas bara cachemappar, aldrig cookies, historik eller lösenord.
+- Varje rensning loggas i `%LOCALAPPDATA%\WinClean\logs`.
+
+## Licens
+
+MIT

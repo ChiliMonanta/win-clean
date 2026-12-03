@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Authors>ChiliMonanta</Authors>
+    <Product>WinClean</Product>
+    <Copyright>Copyright (c) 2026 ChiliMonanta</Copyright>
+  </PropertyGroup>
+</Project>
