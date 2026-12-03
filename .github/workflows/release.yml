@@ -1,0 +1,84 @@
+name: Release
+
+# Startas genom att pusha en tagg, t.ex.:
+#   git tag v0.2.0
+#   git push origin v0.2.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      # Repot använder SHA-256-hashar, som actions/checkout inte stöder ännu.
+      - name: Checkout
+        shell: bash
+        run: |
+          git clone --depth 50 "https://github.com/${{ github.repository }}.git" .
+          git fetch --depth 1 origin "${{ github.sha }}" || true
+          git checkout --detach "${{ github.sha }}"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version from tag
+        id: version
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        run: dotnet test WinClean.slnx --configuration Release
+
+      - name: Publish app
+        run: >
+          dotnet publish src/WinClean.App/WinClean.App.csproj --configuration Release --runtime win-x64
+          --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ steps.version.outputs.version }} --output out/app
+
+      - name: Publish CLI
+        run: >
+          dotnet publish src/WinClean.Cli/WinClean.Cli.csproj --configuration Release --runtime win-x64
+          --self-contained true -p:PublishSingleFile=true
+          -p:Version=${{ steps.version.outputs.version }} --output out/cli
+
+      - name: Collect assets
+        shell: bash
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          mkdir -p release
+          cp out/app/WinClean.exe "release/WinClean-${v}-win-x64.exe"
+          cp out/cli/winclean.exe "release/winclean-cli-${v}-win-x64.exe"
+          cd release
+          sha256sum *.exe > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ steps.version.outputs.tag }}"
+          v="${{ steps.version.outputs.version }}"
+          notes="release-notes/${tag}.md"
+          if [ -f "$notes" ]; then
+            notes_args=(--notes-file "$notes")
+          else
+            notes_args=(--generate-notes)
+          fi
+          prerelease=()
+          if [[ "$v" == *-* ]]; then
+            prerelease=(--prerelease)
+          fi
+          gh release create "$tag" release/* \
+            --repo "${{ github.repository }}" \
+            --title "WinClean ${v}" \
+            "${notes_args[@]}" "${prerelease[@]}"

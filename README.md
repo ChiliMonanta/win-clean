@@ -2,6 +2,12 @@
 
 Rensar tempfiler i Windows och visar vilka mappar som tar mest plats, så att du kan avinstallera eller flytta det som inte behövs.
 
+## Ladda ner
+
+Senaste versionen finns under [Releases](../../releases/latest): `WinClean-<version>-win-x64.exe` är appen, `winclean-cli-<version>-win-x64.exe` är konsolprogrammet. Båda är fristående och kräver ingen installation.
+
+Filerna är inte signerade, så Windows varnar första gången. Välj *Mer info* och sedan *Kör ändå*. Kontrollsummor finns i `SHA256SUMS.txt`.
+
 ## Status
 
 | Milstolpe | Innehåll | Status |
@@ -32,6 +38,18 @@ dotnet test WinClean.slnx
 GitHub Actions bygger och testar på Windows vid varje push. Färdiga `WinClean.exe` (appen) och `winclean.exe` (konsolprogrammet) finns att ladda ner under fliken Actions.
 
 Kör appen lokalt med `dotnet run --project src/WinClean.App`.
+
+## Göra en release
+
+1. Skriv release-anteckningar i `release-notes/v<version>.md` (valfritt, annars genereras de från commits).
+2. Tagga och pusha:
+
+```
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Arbetsflödet `Release` testar, bygger båda programmen med versionen från taggen och publicerar en release med filerna.
 
 ## Konsolprogrammet
 
