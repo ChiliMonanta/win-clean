@@ -9,8 +9,10 @@ internal static class Program
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 
     // Används även av förhandsvisningen i VS Code.
+    // Bara Windows-delen av Avalonia, så att inga Linux-paket följer med.
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
-            .UsePlatformDetect()
+            .UseWin32()
+            .UseSkia()
             .LogToTrace();
 }
