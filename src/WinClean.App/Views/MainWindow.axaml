@@ -13,6 +13,9 @@
     <DataTemplate DataType="{x:Type vm:CleanViewModel}">
       <views:CleanView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:DiskAnalysisViewModel}">
+      <views:DiskAnalysisView />
+    </DataTemplate>
     <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}">
       <views:PlaceholderView />
     </DataTemplate>

@@ -5,13 +5,13 @@ namespace WinClean.App.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {
-    public MainWindowViewModel(CleanViewModel clean)
+    public MainWindowViewModel(CleanViewModel clean, DiskAnalysisViewModel diskAnalysis)
     {
         Clean = clean;
         Pages =
         [
             clean,
-            new PlaceholderViewModel("Diskanalys", "Diskanalysen kommer i milstolpe 3."),
+            diskAnalysis,
             new PlaceholderViewModel("Appar", "Listan över installerade program kommer i milstolpe 4."),
         ];
         _selectedPage = clean;

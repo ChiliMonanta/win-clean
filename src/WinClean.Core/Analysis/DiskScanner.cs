@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using WinClean.Core.IO;
+using WinClean.Core.Safety;
 
 namespace WinClean.Core.Analysis;
 
@@ -40,6 +41,58 @@ public sealed class FolderNode
     public bool IsAccessDenied { get; internal set; }
 
     public List<FolderNode> Children { get; } = [];
+
+    /// <summary>Mappen ovanför, eller null för roten i skanningen.</summary>
+    public FolderNode? Parent { get; internal set; }
+
+    /// <summary>Hittar mappen med given sökväg i trädet, eller null.</summary>
+    public FolderNode? FindFolder(string fullPath)
+    {
+        if (string.Equals(PathUtil.Normalize(fullPath), PathUtil.Normalize(FullPath), StringComparison.OrdinalIgnoreCase))
+        {
+            return this;
+        }
+
+        foreach (var child in Children)
+        {
+            if (PathUtil.IsUnderOrEqual(fullPath, child.FullPath))
+            {
+                return child.FindFolder(fullPath);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Tar bort en undermapp ur trädet (t.ex. efter att den flyttats till papperskorgen).</summary>
+    public bool RemoveChild(FolderNode child)
+    {
+        if (!Children.Remove(child))
+        {
+            return false;
+        }
+
+        child.Parent = null;
+        Subtract(child.Size, child.FileCount);
+        return true;
+    }
+
+    /// <summary>Räknar bort en fil som låg direkt i den här mappen.</summary>
+    public void RemoveLooseFile(long size)
+    {
+        LooseFilesSize = Math.Max(0, LooseFilesSize - size);
+        LooseFileCount = Math.Max(0, LooseFileCount - 1);
+        Subtract(size, 1);
+    }
+
+    private void Subtract(long size, long files)
+    {
+        for (var node = this; node is not null; node = node.Parent)
+        {
+            node.Size = Math.Max(0, node.Size - size);
+            node.FileCount = Math.Max(0, node.FileCount - files);
+        }
+    }
 }
 
 /// <summary>Räknar ut storlek per mapp. Följer aldrig länkar eller junctions.</summary>
@@ -79,7 +132,12 @@ public sealed class DiskScanner
             return ValueTask.CompletedTask;
         }).ConfigureAwait(false);
 
-        root.Children.AddRange(children);
+        foreach (var child in children)
+        {
+            child.Parent = root;
+            root.Children.Add(child);
+        }
+
         Complete(root);
         state.ReportNow(root.FullPath);
 
@@ -92,7 +150,9 @@ public sealed class DiskScanner
         var node = new FolderNode(dir.Name, dir.FullName);
         foreach (var sub in ScanFilesInto(dir, node, state))
         {
-            node.Children.Add(ScanRecursive(sub, state, ct));
+            var child = ScanRecursive(sub, state, ct);
+            child.Parent = node;
+            node.Children.Add(child);
         }
 
         Complete(node);

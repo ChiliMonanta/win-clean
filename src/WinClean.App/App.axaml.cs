@@ -6,6 +6,8 @@ using WinClean.App.Services;
 using WinClean.App.ViewModels;
 using WinClean.App.Views;
 using WinClean.Core.Cleanup;
+using WinClean.Core.IO;
+using WinClean.Core.Safety;
 using WinClean.Core.Settings;
 
 namespace WinClean.App;
@@ -56,7 +58,10 @@ public partial class App : Application
         services.AddSingleton(CleanupLog.CreateDefault());
         services.AddSingleton<IDialogService>(new DialogService(() => window));
         services.AddSingleton<IAppEnvironment, AppEnvironment>();
+        services.AddSingleton<IRecycleBinMover, ShellRecycleBinMover>();
+        services.AddSingleton(RecycleGuard.CreateDefault());
         services.AddSingleton<CleanViewModel>();
+        services.AddSingleton<DiskAnalysisViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         return services.BuildServiceProvider();
     }

@@ -15,6 +15,9 @@ public interface IAppEnvironment
 
     /// <summary>Startar om appen som administratör. Falskt om användaren sa nej i UAC-rutan.</summary>
     bool RestartAsAdministrator();
+
+    /// <summary>Öppnar en mapp i Utforskaren, eller visar en fil markerad i sin mapp.</summary>
+    void OpenInExplorer(string path);
 }
 
 public sealed class AppEnvironment : IAppEnvironment
@@ -51,5 +54,18 @@ public sealed class AppEnvironment : IAppEnvironment
         }
 
         return true;
+    }
+
+    public void OpenInExplorer(string path)
+    {
+        var arguments = File.Exists(path) ? $"/select,\"{path}\"" : $"\"{path}\"";
+        try
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", arguments) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Win32Exception)
+        {
+            // Utforskaren gick inte att starta; inget mer att göra.
+        }
     }
 }

@@ -8,7 +8,7 @@ Rensar tempfiler i Windows och visar vilka mappar som tar mest plats, så att du
 | --- | --- | --- |
 | 1. Kärna | Skanning, rensning, skyddsregler, tester, konsolprogram | Klar |
 | 2. Rensa-vyn | Avalonia-app med vyn Rensa | Klar |
-| 3. Diskanalys | Trädvy, avbrytbar skanning, största filer | Ej påbörjad |
+| 3. Diskanalys | Mapplista med staplar, avbrytbar skanning, största filer | Klar |
 | 4. Appar och leverans | Installerade program, tema, single-file-exe | Ej påbörjad |
 
 ## Projekt
