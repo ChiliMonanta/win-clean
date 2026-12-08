@@ -27,7 +27,7 @@ jobs:
         run: |
           $dir = Join-Path $env:LOCALAPPDATA 'WinClean'
           New-Item -ItemType Directory -Force $dir | Out-Null
-          '{ "WindowWidth": 1000, "WindowHeight": 720 }' | Set-Content (Join-Path $dir 'settings.json')
+          '{ "WindowWidth": 1000, "WindowHeight": 700 }' | Set-Content (Join-Path $dir 'settings.json')
 
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           Add-Type @"
@@ -38,6 +38,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
             [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+            [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int ht, bool repaint);
           }
           "@
           [Win]::SetProcessDPIAware() | Out-Null
@@ -48,7 +49,11 @@ jobs:
           for ($i = 0; $i -lt 60 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }
           Start-Sleep 20
           [Win]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
-          Start-Sleep 2
+          $m = New-Object Win+RECT
+          [Win]::GetWindowRect($p.MainWindowHandle, [ref]$m) | Out-Null
+          # Top of the screen, so neither the title bar nor the taskbar cuts the window.
+          [Win]::MoveWindow($p.MainWindowHandle, 4, 0, $m.Right - $m.Left, $m.Bottom - $m.Top, $true) | Out-Null
+          Start-Sleep 3
 
           New-Item -ItemType Directory -Force shots | Out-Null
           $r = New-Object Win+RECT
