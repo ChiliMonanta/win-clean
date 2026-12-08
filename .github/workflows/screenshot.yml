@@ -1,0 +1,73 @@
+name: Screenshot
+
+on:
+  push:
+    branches: [screenshot]
+
+jobs:
+  screenshot:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        shell: bash
+        run: |
+          git clone --depth 5 "https://github.com/${{ github.repository }}.git" .
+          git fetch --depth 1 origin "${{ github.sha }}" || true
+          git checkout --detach "${{ github.sha }}"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish app
+        run: dotnet publish src/WinClean.App/WinClean.App.csproj --configuration Release --runtime win-x64 --self-contained true --output out/app
+
+      - name: Take screenshots
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'WinClean'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          '{ "WindowWidth": 1000, "WindowHeight": 720 }' | Set-Content (Join-Path $dir 'settings.json')
+
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type @"
+          using System;
+          using System.Runtime.InteropServices;
+          public static class Win {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+          }
+          "@
+          [Win]::SetProcessDPIAware() | Out-Null
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          "Screen: $($screen.Width)x$($screen.Height)"
+
+          $p = Start-Process out/app/WinClean.exe -PassThru
+          for ($i = 0; $i -lt 60 -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }
+          Start-Sleep 20
+          [Win]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+          Start-Sleep 2
+
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $r = New-Object Win+RECT
+          [Win]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null
+          "Window: $($r.Left),$($r.Top) - $($r.Right),$($r.Bottom)"
+          $w = $r.Right - $r.Left; $h = $r.Bottom - $r.Top
+          $bmp = New-Object System.Drawing.Bitmap $w, $h
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($r.Left, $r.Top, 0, 0, $bmp.Size)
+          $bmp.Save("shots/clean.png", [System.Drawing.Imaging.ImageFormat]::Png)
+
+          $full = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($full).CopyFromScreen(0, 0, 0, 0, $full.Size)
+          $full.Save("shots/full-screen.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          Stop-Process $p
+          $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("shots/clean.png"))
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { "IMG " + $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i)) }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
