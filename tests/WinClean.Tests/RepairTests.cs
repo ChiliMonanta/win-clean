@@ -184,6 +184,24 @@ public class RepairTests
     }
 
     [Fact]
+    public void Component_cleanup_waiting_for_restart_says_so()
+    {
+        var failed = RepairResultInterpreter.Interpret(RepairStepKind.CleanupComponents, unchecked((int)0x800F0806), []);
+
+        Assert.Equal(RepairOutcome.Failed, failed.Outcome);
+        Assert.Contains("restart", failed.Summary, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(RepairOutcome.NoProblems, RepairResultInterpreter.Interpret(RepairStepKind.CleanupComponents, 0, []).Outcome);
+    }
+
+    [Fact]
+    public void Worker_accepts_component_cleanup()
+    {
+        Assert.True(RepairWorker.TryParseArguments(
+            ["--repair-worker", "--steps", "cleanup-components", "--events", @"C:\x\run.jsonl"], out var steps, out _, out _));
+        Assert.Equal(RepairStepKind.CleanupComponents, Assert.Single(steps).Kind);
+    }
+
+    [Fact]
     public void Steps_run_in_the_safe_order()
     {
         var order = RepairSteps.InRunOrder([RepairSteps.CheckSystemFiles, RepairSteps.CheckDisk, RepairSteps.RestoreHealth, RepairSteps.CheckDisk]);

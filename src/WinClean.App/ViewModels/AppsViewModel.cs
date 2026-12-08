@@ -22,12 +22,15 @@ public partial class AppsViewModel : PageViewModel
     private readonly InstalledProgramReader _reader;
     private readonly IDialogService _dialogs;
     private readonly IAppEnvironment _environment;
+    private readonly WingetClient _winget;
     private IReadOnlyList<InstalledProgram> _all = [];
     private Task? _loading;
 
-    public AppsViewModel(InstalledProgramReader reader, IDialogService dialogs, IAppEnvironment environment)
+    public AppsViewModel(
+        InstalledProgramReader reader, IDialogService dialogs, IAppEnvironment environment, WingetClient winget)
     {
         _reader = reader;
+        _winget = winget;
         _dialogs = dialogs;
         _environment = environment;
         _selectedSort = SortOptions[0];
@@ -62,6 +65,142 @@ public partial class AppsViewModel : PageViewModel
 
     [ObservableProperty]
     private string _statusText = string.Empty;
+
+    /// <summary>Programs that winget can update, after Check for updates.</summary>
+    public ObservableCollection<UpdateItemViewModel> Updates { get; } = [];
+
+    [ObservableProperty]
+    private bool _showUpdates;
+
+    [ObservableProperty]
+    private string _updatesText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UpdateAllCommand))]
+    [NotifyPropertyChangedFor(nameof(CanUpdate))]
+    private bool _isUpdating;
+
+    public bool CanUpdate => !IsUpdating;
+
+    partial void OnIsUpdatingChanged(bool value)
+    {
+        foreach (var item in Updates)
+        {
+            item.UpdateCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUpdate))]
+    private async Task CheckForUpdates()
+    {
+        IsUpdating = true;
+        StatusText = "Checking for updates with winget...";
+        try
+        {
+            await LoadUpdatesAsync();
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
+    }
+
+    private bool CanUpdateAll => !IsUpdating && Updates.Count > 0;
+
+    [RelayCommand(CanExecute = nameof(CanUpdateAll))]
+    private async Task UpdateAll()
+    {
+        var answer = await _dialogs.ConfirmAsync(
+            "Update all programs",
+            $"winget will update {Updates.Count} programs:\n\n" +
+            string.Join("\n", Updates.Take(15).Select(u => $"•  {u.Name}  ({u.VersionText})")) +
+            (Updates.Count > 15 ? $"\n•  ... and {Updates.Count - 15} more" : string.Empty) +
+            "\n\nClose the programs first. The installers run without asking, but some may ask for administrator rights.",
+            "Update all");
+        if (!answer.Confirmed)
+        {
+            return;
+        }
+
+        await RunUpdateAsync("all programs", progress => _winget.UpgradeAllAsync(progress));
+    }
+
+    [RelayCommand]
+    private void HideUpdates() => ShowUpdates = false;
+
+    public Task UpdateAsync(UpdateItemViewModel item) =>
+        RunUpdateAsync(item.Name, progress => _winget.UpgradeAsync(item.Id, progress));
+
+    private async Task RunUpdateAsync(string what, Func<Action<string>, Task<CommandResult>> run)
+    {
+        if (IsUpdating)
+        {
+            return;
+        }
+
+        IsUpdating = true;
+        StatusText = $"Updating {what}...";
+        IProgress<string> progress = new Progress<string>(line => StatusText = $"Updating {what}: {line}");
+        try
+        {
+            var result = await run(progress.Report);
+            StatusText = !result.Started
+                ? WingetMissing
+                : result.ExitCode == 0
+                    ? $"Updated {what}."
+                    : $"winget could not update {what} (error 0x{result.ExitCode:X8}).";
+            var status = StatusText;
+            await Refresh();
+            await LoadUpdatesAsync();
+            StatusText = status;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Something went wrong: {ex.Message}";
+        }
+        finally
+        {
+            IsUpdating = false;
+        }
+    }
+
+    private const string WingetMissing =
+        "winget was not found. It comes with App Installer from Microsoft Store.";
+
+    private async Task LoadUpdatesAsync()
+    {
+        try
+        {
+            var result = await _winget.ListUpgradesAsync();
+            if (!result.Found)
+            {
+                StatusText = WingetMissing;
+                return;
+            }
+
+            Updates.Clear();
+            foreach (var upgrade in result.Upgrades)
+            {
+                Updates.Add(new UpdateItemViewModel(this, upgrade));
+            }
+
+            UpdateAllCommand.NotifyCanExecuteChanged();
+            ShowUpdates = true;
+            UpdatesText = Updates.Count switch
+            {
+                0 when result.ExitCode != 0 => $"winget could not check for updates (error 0x{result.ExitCode:X8}).",
+                0 => "Everything that winget knows about is up to date.",
+                1 => "1 update available",
+                var n => $"{n} updates available",
+            };
+            StatusText = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Could not check for updates: {ex.Message}";
+        }
+    }
 
     /// <summary>All programs, loading them the first time.</summary>
     public async Task<IReadOnlyList<InstalledProgram>> GetProgramsAsync()
@@ -199,6 +338,21 @@ public partial class AppsViewModel : PageViewModel
         SummaryText = $"{shown.Count.ToString("N0", SizeFormatter.Culture)} programs, " +
             $"{SizeFormatter.Format(totalSize)} reported by the programs themselves";
     }
+}
+
+/// <summary>A program that winget can update.</summary>
+public sealed partial class UpdateItemViewModel(AppsViewModel owner, WingetUpgrade upgrade)
+{
+    public string Name => upgrade.Name;
+
+    public string Id => upgrade.Id;
+
+    public string VersionText => $"{upgrade.Version} → {upgrade.Available}";
+
+    private bool CanUpdate => upgrade.HasFullId && owner.CanUpdate;
+
+    [RelayCommand(CanExecute = nameof(CanUpdate))]
+    private Task Update() => owner.UpdateAsync(this);
 }
 
 /// <summary>A row in the list of installed programs.</summary>

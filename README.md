@@ -4,13 +4,13 @@
 
 WinClean removes temp files and browser caches, shows you exactly which folders and programs take up the space, and runs Windows' own repair tools for you. No installation, no ads, nothing running in the background.
 
-![WinClean showing temp files to clean, with the size of each category](docs/images/clean-page.png)
+![WinClean showing temp files and old Windows components to clean, with the size of each category](docs/images/clean-page.png)
 
 ## What it does
 
-- **Clean** – Removes temp files, crash dumps, error reports, the thumbnail cache, browser caches (Edge, Chrome, Firefox) and the Recycle Bin. Shows the size of each before you choose.
+- **Clean** – Removes temp files, old Windows Update downloads, crash dumps, error reports, the thumbnail cache, browser caches (Edge, Chrome, Firefox) and the Recycle Bin. Shows the size of each before you choose, and can clean up old Windows components, which often frees several GB.
 - **Disk analysis** – Scans a drive and lists the largest folders and files, so you can see where the space went.
-- **Apps** – Lists installed programs by size and uninstalls them with their own uninstaller.
+- **Apps** – Lists installed programs by size, uninstalls them with their own uninstaller, and updates them with winget.
 - **Repair** – Checks the disk and repairs damaged Windows files with `chkdsk`, `DISM` and `sfc`, one click each or all in order.
 
 ## Download

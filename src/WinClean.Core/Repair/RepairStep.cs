@@ -13,6 +13,9 @@ public enum RepairStepKind
 
     /// <summary>chkdsk /spotfix: fixes the errors chkdsk /scan found. On the system drive it runs at the next restart.</summary>
     FixDisk,
+
+    /// <summary>DISM /StartComponentCleanup: removes old versions of Windows components to free space.</summary>
+    CleanupComponents,
 }
 
 /// <summary>A Windows repair command. Only the fixed commands in <see cref="RepairSteps"/> are ever run elevated.</summary>
@@ -71,10 +74,20 @@ public static class RepairSteps
         $"{SystemDrive} /spotfix",
         AnswerYes: true);
 
+    public static RepairStep CleanupComponents { get; } = new(
+        RepairStepKind.CleanupComponents,
+        "cleanup-components",
+        "Clean up old Windows components",
+        "Removes old versions of Windows components that newer updates have replaced. Installed updates stay, " +
+        "and the newest ones can still be uninstalled. Can take 5–30 minutes.",
+        SystemTool("dism.exe"),
+        "/Online /Cleanup-Image /StartComponentCleanup");
+
     /// <summary>The normal order: disk first, then the image, then the files that are restored from the image.</summary>
     public static IReadOnlyList<RepairStep> Standard { get; } = [CheckDisk, RestoreHealth, CheckSystemFiles];
 
-    public static IReadOnlyList<RepairStep> All { get; } = [CheckDisk, RestoreHealth, CheckSystemFiles, FixDisk];
+    public static IReadOnlyList<RepairStep> All { get; } =
+        [CheckDisk, RestoreHealth, CheckSystemFiles, FixDisk, CleanupComponents];
 
     public static RepairStep? FindById(string id) =>
         All.FirstOrDefault(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase));

@@ -15,6 +15,7 @@ WinClean is English only: the app, the console program, the code, the comments a
 | 3. Disk analysis | Folder list with bars, cancellable scan, largest files | Done |
 | 4. Apps and delivery | Installed programs, uninstall, folder-to-program link, single-file exe | Done |
 | 5. Repair | Repair page and `winclean repair`: chkdsk, DISM and sfc with administrator rights only for the commands | Done |
+| 6. More space and updates | Windows Update downloads, DISM component cleanup on the Clean page, winget updates on the Apps page | Done |
 
 ## Projects
 
@@ -56,6 +57,7 @@ The `Release` workflow tests, builds both programs, creates the tag `v0.4.0` and
 - Every cleanup is logged in `%LOCALAPPDATA%\WinClean\logs`.
 - Programs are uninstalled with their own uninstaller, never by deleting their folders.
 - Repair runs only chkdsk, DISM and sfc from the Windows system folder, with fixed arguments. The elevated process accepts nothing else.
+- Old Windows components are removed by DISM (`/StartComponentCleanup`, never `/ResetBase`), not by deleting files in WinSxS.
 
 ## How Repair works
 
@@ -68,8 +70,14 @@ The Repair page runs Windows' own repair commands, in this order:
 | Check system files | `sfc /scannow` | Replaces damaged Windows files. |
 | Fix the disk at restart | `chkdsk C: /spotfix` | Only offered when the disk check found problems. Runs at the next restart. |
 
+The same elevated worker runs `DISM /Online /Cleanup-Image /StartComponentCleanup` for the *Clean up old Windows components* card on the Clean page. The page compares free space on the system drive before and after to show how much was freed.
+
 The app itself never runs as administrator for this. When a step starts, WinClean starts its own exe again through UAC with `--repair-worker`. That process runs only the fixed commands above and writes their output as JSON lines to `%LOCALAPPDATA%\WinClean\repair`, which the page reads as it grows.
 
 - Output is decoded from the OEM code page, or from UTF-16 for sfc, and progress is read from the percentages the commands print.
 - chkdsk asks a yes/no question before scheduling the fix. The answer is the letter the question offers, e.g. `J` on Swedish Windows.
 - *Stop after this step* skips the remaining steps, but a command that has started is never interrupted, because stopping DISM or sfc halfway can leave Windows worse off.
+
+## How updates work
+
+The Apps page runs `winget upgrade` as the normal user and reads its table. The column names are translated, so columns are found from where the header words start (Name, Id, Version, Available, Source). An id that winget shortened with `…` cannot be updated on its own; *Update all* still covers it. Updates run `winget upgrade --id <id> --exact --silent`, and installers that need administrator rights ask for them themselves.
