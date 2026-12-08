@@ -27,7 +27,7 @@ jobs:
         run: |
           $dir = Join-Path $env:LOCALAPPDATA 'WinClean'
           New-Item -ItemType Directory -Force $dir | Out-Null
-          '{ "WindowWidth": 1000, "WindowHeight": 700 }' | Set-Content (Join-Path $dir 'settings.json')
+          '{ "WindowWidth": 1000, "WindowHeight": 670 }' | Set-Content (Join-Path $dir 'settings.json')
 
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           Add-Type @"
