@@ -12,6 +12,7 @@ winclean analyze C:\Users --top 20   Largest folders and files
 winclean repair                      Check the disk, repair the Windows image, check system files
 winclean repair check-disk           Run one repair step
 winclean repair fix-disk             Fix disk errors at the next restart
+winclean repair cleanup-components   Remove old Windows components to free space
 ```
 
 `winclean help` lists everything. `repair` and the *Windows temp* category need a terminal opened as administrator.

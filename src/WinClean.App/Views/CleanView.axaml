@@ -4,7 +4,13 @@
              x:Class="WinClean.App.Views.CleanView"
              x:DataType="vm:CleanViewModel">
 
-  <Grid RowDefinitions="Auto,*,Auto,Auto" Margin="24">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="Foreground" Value="#C8811A" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*,Auto,Auto,Auto" Margin="24">
 
     <!-- Header -->
     <StackPanel Spacing="4">
@@ -43,8 +49,37 @@
       </ScrollViewer>
     </Border>
 
+    <!-- Old Windows components, cleaned by DISM -->
+    <Border Grid.Row="2" Margin="0,0,0,16" Padding="16,10"
+            BorderThickness="1" CornerRadius="6"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <ContentControl Content="{Binding Components}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:ComponentCleanupViewModel">
+            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding StatusText}"
+                         Classes.problem="{Binding HasProblem}"
+                         Width="240" Margin="16,0" TextWrapping="Wrap" Opacity="0.8"
+                         VerticalAlignment="Center" TextAlignment="Right" />
+              <Button Grid.Column="2" Content="Clean up" Command="{Binding CleanUpCommand}"
+                      VerticalAlignment="Center"
+                      ToolTip.Tip="Runs DISM /StartComponentCleanup with administrator rights" />
+              <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0"
+                           IsVisible="{Binding IsRunning}"
+                           IsIndeterminate="{Binding !HasPercent}"
+                           Minimum="0" Maximum="100" Value="{Binding Percent}" />
+            </Grid>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+
     <!-- Options and buttons -->
-    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
       <TextBlock Text="Keep files newer than" VerticalAlignment="Center" />
       <NumericUpDown Grid.Column="1" Value="{Binding MinAgeHours}"
                      Minimum="0" Maximum="8760" Increment="1" FormatString="0"
@@ -60,7 +95,7 @@
     </Grid>
 
     <!-- Status -->
-    <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0" MinHeight="32">
+    <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" Margin="0,16,0,0" MinHeight="32">
       <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}"
                    Width="120" Margin="0,0,12,0" VerticalAlignment="Center" />
       <TextBlock Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center" TextWrapping="Wrap" />

@@ -147,3 +147,74 @@ public class AppsTests
     private static InstalledProgram Program(string name, string publisher = "", string? location = null) =>
         new(name, name, publisher, "1.0", null, null, location, "uninstall.exe", InstallScope.AllUsers);
 }
+
+public class WingetTests
+{
+    [Fact]
+    public void Upgrade_table_is_read_by_column_position()
+    {
+        string[] output =
+        [
+            "   - ",
+            "Name                         Id                       Version      Available    Source",
+            "--------------------------------------------------------------------------------------",
+            "Mozilla Firefox (x64 sv-SE)  Mozilla.Firefox.sv-SE    132.0.1      133.0        winget",
+            "7-Zip 24.08 (x64)            7zip.7zip                24.08        24.09        winget",
+            "Visual Studio Code           Microsoft.VisualStudioC… 1.95.2       1.96.0       winget",
+            "3 upgrades available.",
+        ];
+
+        var upgrades = WinClean.Core.Apps.WingetClient.ParseUpgradeTable(output);
+
+        Assert.Equal(3, upgrades.Count);
+        Assert.Equal("Mozilla Firefox (x64 sv-SE)", upgrades[0].Name);
+        Assert.Equal("Mozilla.Firefox.sv-SE", upgrades[0].Id);
+        Assert.Equal("132.0.1", upgrades[0].Version);
+        Assert.Equal("133.0", upgrades[0].Available);
+        Assert.Equal("winget", upgrades[0].Source);
+        Assert.True(upgrades[1].HasFullId);
+        Assert.False(upgrades[2].HasFullId);
+    }
+
+    [Fact]
+    public void Translated_headers_and_colour_codes_are_handled()
+    {
+        string[] output =
+        [
+            "\u001b[2K-\\|Namn               Id              Version  Tillgänglig Källa",
+            "---------------------------------------------------------------------",
+            "\u001b[0mNotepad++          Notepad++.Notep… 8.7     8.7.4       winget",
+            "",
+            "1 uppgraderingar tillgängliga.",
+        ];
+
+        var upgrades = WinClean.Core.Apps.WingetClient.ParseUpgradeTable(output);
+
+        var upgrade = Assert.Single(upgrades);
+        Assert.Equal("Notepad++", upgrade.Name);
+        Assert.Equal("8.7.4", upgrade.Available);
+    }
+
+    [Fact]
+    public void No_table_gives_no_upgrades()
+    {
+        Assert.Empty(WinClean.Core.Apps.WingetClient.ParseUpgradeTable(["No installed package found matching input criteria."]));
+    }
+
+    [Fact]
+    public void Incomplete_id_cannot_be_updated()
+    {
+        var client = new WinClean.Core.Apps.WingetClient();
+
+        // Thrown before winget starts, so nothing is ever run with a shortened id.
+        Assert.Throws<ArgumentException>(() => { _ = client.UpgradeAsync("Microsoft.VisualStudioC…"); });
+    }
+
+    [Fact]
+    public async Task Missing_winget_is_reported_as_not_found()
+    {
+        var result = await new WinClean.Core.Apps.WingetClient { FileName = "winget-that-does-not-exist-123" }.ListUpgradesAsync();
+
+        Assert.False(result.Found);
+    }
+}

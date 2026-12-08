@@ -62,8 +62,10 @@ public partial class App : Application
         services.AddSingleton<IRecycleBinMover, ShellRecycleBinMover>();
         services.AddSingleton(RecycleGuard.CreateDefault());
         services.AddSingleton(InstalledProgramReader.CreateDefault());
+        services.AddSingleton(new WingetClient());
         services.AddSingleton<IRepairService, ElevatedRepairService>();
         services.AddSingleton<NavigationService>();
+        services.AddSingleton<ComponentCleanupViewModel>();
         services.AddSingleton<CleanViewModel>();
         services.AddSingleton<AppsViewModel>();
         services.AddSingleton<DiskAnalysisViewModel>();

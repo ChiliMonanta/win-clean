@@ -18,6 +18,12 @@ public static class CategoryProvider
                 [new CleanupTarget(Path.Combine(windows, "Temp"))],
                 RequiresAdmin: true),
 
+            // Updates that Windows has downloaded and installed. Files in use by a running download are
+            // locked and skipped, and the age limit keeps anything Windows Update touched recently.
+            new("windows-update", "Windows Update downloads", CategoryType.Files,
+                [new CleanupTarget(Path.Combine(windows, "SoftwareDistribution", "Download"))],
+                RequiresAdmin: true),
+
             new("crash-dumps", "Crash dumps", CategoryType.Files,
                 [new CleanupTarget(Path.Combine(local, "CrashDumps"))]),
 

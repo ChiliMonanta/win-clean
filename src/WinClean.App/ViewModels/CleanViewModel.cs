@@ -23,8 +23,10 @@ public partial class CleanViewModel : PageViewModel
         AppSettings settings,
         CleanupLog log,
         IDialogService dialogs,
-        IAppEnvironment environment)
+        IAppEnvironment environment,
+        ComponentCleanupViewModel components)
     {
+        Components = components;
         _cleaner = cleaner;
         _dialogs = dialogs;
         _environment = environment;
@@ -47,6 +49,9 @@ public partial class CleanViewModel : PageViewModel
     public override string Title => "Clean";
 
     public ObservableCollection<CategoryItemViewModel> Items { get; } = [];
+
+    /// <summary>Old Windows components, cleaned by DISM instead of by deleting files.</summary>
+    public ComponentCleanupViewModel Components { get; }
 
     public bool ShowAdminButton { get; }
 

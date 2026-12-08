@@ -338,6 +338,7 @@ static void PrintHelp()
           winclean repair [step ...]            Check and repair Windows (needs administrator rights)
                                                 Steps: check-disk, restore-health, system-files (default: all three)
                                                 fix-disk: fix disk errors at the next restart
+                                                cleanup-components: remove old Windows components to free space
 
         Examples:
           winclean clean --dry-run

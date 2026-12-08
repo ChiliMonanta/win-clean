@@ -33,6 +33,9 @@ public static partial class RepairResultInterpreter
     private const int SourceFilesNotFoundAlternate = unchecked((int)0x800F0906);
     private const int SourceFilesNotFoundGroupPolicy = unchecked((int)0x800F0907);
 
+    // DISM cannot clean up while an update waits for a restart.
+    private const int RestartPending = unchecked((int)0x800F0806);
+
     /// <summary>Works out how a step went from its exit code and output. The output can be in any Windows language.</summary>
     /// <param name="fixScheduled">For <see cref="RepairStepKind.FixDisk"/>: whether Windows has a disk check scheduled at boot.</param>
     public static RepairStepResult Interpret(
@@ -42,6 +45,7 @@ public static partial class RepairResultInterpreter
             RepairStepKind.RestoreHealth => RestoreHealth(exitCode),
             RepairStepKind.CheckSystemFiles => SystemFiles(exitCode, output),
             RepairStepKind.FixDisk => FixDisk(exitCode, fixScheduled),
+            RepairStepKind.CleanupComponents => CleanupComponents(exitCode),
             _ => new RepairStepResult(kind, exitCode, RepairOutcome.Finished, $"Finished with exit code {exitCode}."),
         };
 
@@ -95,6 +99,20 @@ public static partial class RepairResultInterpreter
             ? " The repair files could not be downloaded. Check the internet connection and try again."
             : string.Empty;
         return new(RepairStepKind.RestoreHealth, exitCode, RepairOutcome.Failed,
+            $"DISM failed with error 0x{exitCode:X8}.{hint}");
+    }
+
+    private static RepairStepResult CleanupComponents(int exitCode)
+    {
+        if (exitCode == 0)
+        {
+            return new(RepairStepKind.CleanupComponents, exitCode, RepairOutcome.NoProblems, "Done.");
+        }
+
+        var hint = exitCode == RestartPending
+            ? " An update is waiting for a restart. Restart Windows and try again."
+            : string.Empty;
+        return new(RepairStepKind.CleanupComponents, exitCode, RepairOutcome.Failed,
             $"DISM failed with error 0x{exitCode:X8}.{hint}");
     }
 
