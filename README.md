@@ -4,7 +4,7 @@
 
 WinClean removes temp files and browser caches, shows you exactly which folders and programs take up the space, and runs Windows' own repair tools for you. No installation, no ads, nothing running in the background.
 
-![WinClean showing temp files to clean, with the size of each category](docs/images/clean-page.png)
+![WinClean showing temp files and old Windows components to clean, with the size of each category](docs/images/clean-page.png)
 
 ## What it does
 
