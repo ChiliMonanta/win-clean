@@ -1,6 +1,7 @@
 using WinClean.Core;
 using WinClean.Core.Analysis;
 using WinClean.Core.Cleanup;
+using WinClean.Core.Repair;
 
 // A simple console program for trying out the core library.
 Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -30,6 +31,7 @@ try
         "scan" => await ScanAsync(),
         "clean" => await CleanAsync(args[1..]),
         "analyze" => await AnalyzeAsync(args[1..]),
+        "repair" => await RepairAsync(args[1..]),
         _ => Unknown(args[0]),
     };
 }
@@ -235,6 +237,83 @@ async Task<int> AnalyzeAsync(string[] options)
     return 0;
 }
 
+async Task<int> RepairAsync(string[] options)
+{
+    var steps = new List<RepairStep>();
+    foreach (var id in options)
+    {
+        if (RepairSteps.FindById(id) is not { } step)
+        {
+            Console.Error.WriteLine(
+                $"Unknown repair step: {id}. Use {string.Join(", ", RepairSteps.All.Select(s => s.Id))}.");
+            return 1;
+        }
+
+        steps.Add(step);
+    }
+
+    if (steps.Count == 0)
+    {
+        steps.AddRange(RepairSteps.Standard);
+    }
+
+    if (!Environment.IsPrivilegedProcess)
+    {
+        Console.Error.WriteLine("The repair commands need administrator rights. Run winclean from a terminal opened as administrator.");
+        return 1;
+    }
+
+    if (steps.Any(s => s.Kind == RepairStepKind.FixDisk))
+    {
+        Console.Write("chkdsk will fix the system drive the next time Windows starts. Continue? (y/n) ");
+        var answer = Console.ReadLine()?.Trim().ToLowerInvariant();
+        if (answer is not ("y" or "yes"))
+        {
+            Console.WriteLine("Cancelled.");
+            return 0;
+        }
+    }
+
+    // Ctrl+C skips the remaining steps; a running command is never interrupted.
+    var progressShown = false;
+    var results = await new RepairRunner().RunAsync(steps, e =>
+    {
+        if (e.Type != RepairEventType.Progress && progressShown)
+        {
+            Console.WriteLine();
+            progressShown = false;
+        }
+
+        switch (e.Type)
+        {
+            case RepairEventType.StepStarted:
+                Console.WriteLine($"> {e.Text}");
+                break;
+            case RepairEventType.Output:
+                Console.WriteLine($"  {e.Text}");
+                break;
+            case RepairEventType.Progress:
+                Console.Write($"\r  {e.Percent?.ToString("0", culture)}%   ");
+                progressShown = true;
+                break;
+            case RepairEventType.StepFinished:
+                Console.WriteLine($"= {e.Text}");
+                Console.WriteLine();
+                break;
+            case RepairEventType.Stopped:
+                Console.WriteLine("Stopped. The remaining steps were skipped.");
+                break;
+        }
+    }, () => cts.IsCancellationRequested);
+
+    if (results.Any(r => r.Outcome == RepairOutcome.NeedsDiskRepair))
+    {
+        Console.WriteLine("The disk check found problems. Run 'winclean repair fix-disk' to fix them at the next restart.");
+    }
+
+    return results.Any(r => r.Outcome == RepairOutcome.Failed) ? 1 : 0;
+}
+
 static bool IsRunning(CleanupCategory category) => ProcessCheck.IsRunning(category);
 
 static int Unknown(string command)
@@ -256,10 +335,14 @@ static void PrintHelp()
               --min-age <hours>                 Keep files newer than this (default 24)
               --yes                             Do not ask for confirmation
           winclean analyze [folder] [--top N]   Show the largest folders and files (default C:\)
+          winclean repair [step ...]            Check and repair Windows (needs administrator rights)
+                                                Steps: check-disk, restore-health, system-files (default: all three)
+                                                fix-disk: fix disk errors at the next restart
 
         Examples:
           winclean clean --dry-run
           winclean clean user-temp browser-edge
           winclean analyze C:\Users --top 20
+          winclean repair check-disk
         """);
 }
