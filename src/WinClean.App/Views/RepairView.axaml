@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinClean.App.ViewModels"
+             x:Class="WinClean.App.Views.RepairView"
+             x:DataType="vm:RepairViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.command">
+      <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Courier New" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="Foreground" Value="#C8811A" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="24">
+
+    <!-- Header -->
+    <StackPanel Spacing="4">
+      <TextBlock Text="Repair Windows" FontSize="24" FontWeight="SemiBold" />
+      <TextBlock Text="Checks the disk and the Windows system files, and repairs what is damaged. Windows asks for administrator rights when a check starts."
+                 Opacity="0.7" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <!-- The three checks -->
+    <Border Grid.Row="1" Margin="0,16,0,0"
+            BorderThickness="1" CornerRadius="6"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <ItemsControl ItemsSource="{Binding Steps}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:RepairStepItemViewModel">
+            <Border Padding="16,12" BorderThickness="0,0,0,1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+              <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding CommandText}" Classes="command" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding StatusText}"
+                           Classes.problem="{Binding HasProblem}"
+                           Width="260" Margin="16,0" TextWrapping="Wrap"
+                           VerticalAlignment="Center" TextAlignment="Right" />
+                <Button Grid.Column="2" Content="Run" Command="{Binding RunCommand}" VerticalAlignment="Center" />
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0"
+                             IsVisible="{Binding IsRunning}"
+                             IsIndeterminate="{Binding !HasPercent}"
+                             Minimum="0" Maximum="100" Value="{Binding Percent}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+
+    <!-- Fix the disk, only after the disk check found problems -->
+    <Border Grid.Row="2" Margin="0,12,0,0" Padding="16,12"
+            IsVisible="{Binding ShowFixDisk}"
+            BorderThickness="1" CornerRadius="6" BorderBrush="#C8811A">
+      <ContentControl Content="{Binding FixDisk}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:RepairStepItemViewModel">
+            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="The disk check found problems" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Description}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding CommandText}" Classes="command" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding StatusText}"
+                         Classes.problem="{Binding HasProblem}"
+                         Width="260" Margin="16,0" TextWrapping="Wrap"
+                         VerticalAlignment="Center" TextAlignment="Right" />
+              <Button Grid.Column="2" Content="Fix at restart" Classes="accent"
+                      Command="{Binding RunCommand}" VerticalAlignment="Center" />
+              <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0"
+                           IsVisible="{Binding IsRunning}" IsIndeterminate="True" />
+            </Grid>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+
+    <!-- Buttons -->
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,16,0,8">
+      <Button Content="Show CBS.log" Command="{Binding OpenCbsLogCommand}" Margin="0,0,8,0"
+              ToolTip.Tip="The detailed log that DISM and sfc write" />
+      <Button Grid.Column="1" Content="Copy output" Command="{Binding CopyOutputCommand}" />
+      <Button Grid.Column="3" Content="Stop after this step" Command="{Binding StopCommand}"
+              IsVisible="{Binding IsBusy}" Margin="0,0,8,0"
+              ToolTip.Tip="Skips the remaining steps. A command that has started is not interrupted." />
+      <Button Grid.Column="4" Content="Run all" Classes="accent" Command="{Binding RunAllCommand}"
+              ToolTip.Tip="Disk check, then Windows image, then system files" />
+    </Grid>
+
+    <!-- Output -->
+    <TextBox Grid.Row="4" x:Name="LogBox"
+             Text="{Binding LogText}" IsReadOnly="True"
+             AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="120"
+             FontFamily="Cascadia Mono, Consolas, Courier New" FontSize="12"
+             Watermark="The output of the commands is shown here"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+             ScrollViewer.VerticalScrollBarVisibility="Auto" />
+
+    <!-- Status -->
+    <TextBlock Grid.Row="5" Text="{Binding StatusText}" TextWrapping="Wrap" Opacity="0.8" Margin="0,12,0,0" />
+  </Grid>
+</UserControl>

@@ -20,6 +20,7 @@ The files are not signed, so Windows warns the first time. Choose *More info* an
 | 2. Clean view | Avalonia app with the Clean view | Done |
 | 3. Disk analysis | Folder list with bars, cancellable scan, largest files | Done |
 | 4. Apps and delivery | Installed programs, uninstall, folder-to-program link, single-file exe | Done |
+| 5. Repair | Repair page and `winclean repair`: chkdsk, DISM and sfc with administrator rights only for the commands | Done |
 
 ## Projects
 
@@ -59,7 +60,24 @@ winclean clean --dry-run             Show what would be removed
 winclean clean                       Clean the default categories
 winclean clean user-temp --yes       Clean one category without asking
 winclean analyze C:\Users --top 20   Largest folders and files
+winclean repair                      Check the disk, repair the Windows image, check system files
+winclean repair fix-disk             Fix disk errors at the next restart
 ```
+
+`repair` needs a terminal opened as administrator.
+
+## Repair
+
+The Repair page runs Windows' own repair commands, in this order:
+
+| Step | Command | What it does |
+| --- | --- | --- |
+| Check the disk | `chkdsk C: /scan` | Looks for file system errors while Windows runs. Changes nothing. |
+| Repair the Windows image | `DISM /Online /Cleanup-Image /RestoreHealth` | Repairs the store that sfc takes its spare files from. Needs internet. |
+| Check system files | `sfc /scannow` | Replaces damaged Windows files. |
+| Fix the disk at restart | `chkdsk C: /spotfix` | Only offered when the disk check found problems. Runs at the next restart. |
+
+The app itself never runs as administrator for this. When a step starts, WinClean starts its own exe again through UAC with `--repair-worker`; that process runs only the fixed commands above and writes their output to `%LOCALAPPDATA%\WinClean\repair`, which the page shows as it arrives. *Stop after this step* skips the remaining steps, but a command that has started is never interrupted, because stopping DISM or sfc halfway can leave Windows worse off.
 
 ## Safety
 
@@ -70,6 +88,7 @@ winclean analyze C:\Users --top 20   Largest folders and files
 - For browsers, only cache folders are cleaned, never cookies, history or passwords.
 - Every cleanup is logged in `%LOCALAPPDATA%\WinClean\logs`.
 - Programs are uninstalled with their own uninstaller, never by deleting their folders.
+- Repair runs only chkdsk, DISM and sfc from the Windows system folder, with fixed arguments. The elevated process accepts nothing else.
 
 ## License
 

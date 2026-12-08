@@ -7,7 +7,11 @@ namespace WinClean.App.ViewModels;
 public partial class MainWindowViewModel : ObservableObject
 {
     public MainWindowViewModel(
-        CleanViewModel clean, DiskAnalysisViewModel diskAnalysis, AppsViewModel apps, NavigationService navigation)
+        CleanViewModel clean,
+        DiskAnalysisViewModel diskAnalysis,
+        AppsViewModel apps,
+        RepairViewModel repair,
+        NavigationService navigation)
     {
         Clean = clean;
         Pages =
@@ -15,6 +19,7 @@ public partial class MainWindowViewModel : ObservableObject
             clean,
             diskAnalysis,
             apps,
+            repair,
         ];
         _selectedPage = clean;
 
